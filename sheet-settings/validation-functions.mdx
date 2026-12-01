@@ -26,8 +26,8 @@ There are two types of validation functions:
 ### Adding row functions
 
 <Steps>
-  <Step title="Open the Columns tab">
-    Go to the edit sheet page → **Columns** tab, and click the **Add Functions** button.
+  <Step title="Open the Validation Functions tab">
+    Go to the edit sheet page → **Validation Functions** tab, and click the **Add Function** button.
   </Step>
   <Step title="Name the function">
     Add a **Function Name**.
@@ -127,10 +127,19 @@ Contains data specific to the current import. The following data is available:
 csvbox.import["sheet_id"]
 csvbox.import["sheet_name"]
 csvbox.import["original_filename"]
+csvbox.import["file_sheet_name"] //worksheet name for Excel files, empty otherwise
 csvbox.import["import_start_time"]
 csvbox.import["destination_type"]
 csvbox.import["total_rows"]
 csvbox.import["row_number"] //current row number starting with 1
+```
+
+#### `csvbox.metadata`
+
+Contains the [document metadata fields](/dashboard-settings/ai-document-import/document-metadata-fields) captured from the uploaded file, by field name. Available when you define **Document Metadata Fields** on the [File Upload](/sheet-settings/import-steps/file-upload#document-metadata-fields) step.
+
+```javascript
+csvbox.metadata["invoice_number"]
 ```
 
 #### `csvbox.columns`
@@ -216,8 +225,8 @@ CSVbox expects the row function to return an array of errors. Each error specifi
 ### Adding column functions
 
 <Steps>
-  <Step title="Open the Columns tab">
-    Go to the edit sheet page → **Columns** tab, and click the **Add Functions** button.
+  <Step title="Open the Validation Functions tab">
+    Go to the edit sheet page → **Validation Functions** tab, and click the **Add Function** button.
   </Step>
   <Step title="Name the function">
     Add a **Function Name**.
@@ -381,10 +390,19 @@ Contains data specific to the current import. The following data is available:
 csvbox.import["sheet_id"]
 csvbox.import["sheet_name"]
 csvbox.import["original_filename"]
+csvbox.import["file_sheet_name"] //worksheet name for Excel files, empty otherwise
 csvbox.import["import_start_time"]
 csvbox.import["destination_type"]
 csvbox.import["total_rows"]
 csvbox.import["row_number"] //current row number starting with 1
+```
+
+#### `csvbox.metadata`
+
+Contains the [document metadata fields](/dashboard-settings/ai-document-import/document-metadata-fields) captured from the uploaded file, by field name.
+
+```javascript
+csvbox.metadata["invoice_number"]
 ```
 
 #### `csvbox.environment`

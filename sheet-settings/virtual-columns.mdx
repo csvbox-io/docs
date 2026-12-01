@@ -77,8 +77,8 @@ Use them to process your data, do calculations, or merge values together before 
 ## Adding virtual columns
 
 <Steps>
-  <Step title="Open the Columns tab">
-    Go to the edit sheet page → **Columns** tab, and click the **Add Virtual Column** button.
+  <Step title="Open the Virtual Columns tab">
+    Go to the edit sheet page → **Virtual Columns** tab, and click the **Add Virtual Column** button.
   </Step>
   <Step title="Name the column">
     Add the virtual **Column Name**.
@@ -304,10 +304,19 @@ Contains data specific to the current import. The following data is available:
 csvbox.import["sheet_id"]
 csvbox.import["sheet_name"]
 csvbox.import["original_filename"]
+csvbox.import["file_sheet_name"] //worksheet name for Excel files, empty otherwise
 csvbox.import["import_start_time"]
 csvbox.import["destination_type"]
 csvbox.import["total_rows"]
 csvbox.import["row_number"] //current row number starting with 1
+```
+
+### `csvbox.metadata`
+
+Contains the [document metadata fields](/dashboard-settings/ai-document-import/document-metadata-fields) captured from the uploaded file, by field name. Available when you define **Document Metadata Fields** on the [File Upload](/sheet-settings/import-steps/file-upload#document-metadata-fields) step.
+
+```javascript
+csvbox.metadata["invoice_number"]
 ```
 
 <a id="csvboxvirtual" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
