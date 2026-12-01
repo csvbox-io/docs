@@ -10,7 +10,10 @@ Import CSV files or Excel sheets into your MongoDB collections.
     Select **MongoDB** as your destination type.
   </Step>
   <Step title="Connect your database">
-    Enter your MongoDB credentials to establish a secure connection.
+    Choose the **URI Format**, then enter the **Host Name**, **Port**, **Database**, **Username**, and **Password**.
+
+    - **Standard Format (`mongodb://`)**: connects to the host on the port you enter, for example a self-hosted server on port `27017`.
+    - **SRV Format (`mongodb+srv://`)**: connects through the DNS SRV record of the host, for example a MongoDB Atlas cluster such as `cluster0.abcde.mongodb.net`. The **Port** field is ignored.
   </Step>
   <Step title="Set the target collection">
     Specify the name of the collection where the data should be inserted.
@@ -26,4 +29,15 @@ Import CSV files or Excel sheets into your MongoDB collections.
   </Step>
 </Steps>
 
-Once set up, all submitted CSV data is automatically inserted into your MongoDB collection.
+Once set up, all submitted CSV data is automatically written to your MongoDB collection.
+
+## Operation
+
+Choose the **Operation** in the destination settings:
+
+- **Insert** (default): every row is added as a new document. Rows are written in batches.
+- **Upsert**: rows are written one at a time. For each row, CSVbox looks for a document whose unique key fields match the row. If one exists, the row's other fields are set on it; if none exists, a new document is created. Blank cells don't overwrite existing values.
+
+<Warning>
+  Upsert matches documents on unique key fields, and the MongoDB mapping modal doesn't currently let you mark fields as unique keys. Without unique key fields, Upsert adds every row as a new document, like Insert but slower. Use **Insert** unless your sheet already has unique key fields set.
+</Warning>

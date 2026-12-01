@@ -1,0 +1,85 @@
+---
+title: "Import email alerts"
+sidebarTitle: "Notifications"
+description: "Get an email when an import into a CSVbox importer succeeds, partly fails or fails, and choose which team members and addresses receive it."
+keywords:
+  - "notifications"
+  - "email alerts"
+  - "import completed"
+  - "import failed"
+---
+
+Import email alerts send an email when an import into an importer finishes. You choose which outcomes trigger an email and who receives it, separately for each importer, on the importer's **Notifications** tab.
+
+<Note>
+  Import email alerts are available on the **Pro** plan and above. On other plans the settings are disabled and the tab shows an **Upgrade** button. See [Plans, invoices and AI credits](/account/billing).
+</Note>
+
+## Turn on alerts
+
+<Steps>
+  <Step title="Open the Notifications tab">
+    Open the importer and go to the **Notifications** tab. The **Import email alerts** card appears.
+  </Step>
+  <Step title="Choose when to send">
+    Under **When to send**, select one or more outcomes:
+
+    | Option | Sends an email when |
+    | --- | --- |
+    | **Success** | All rows were imported without errors. |
+    | **Partial** | Some rows were imported and some failed. |
+    | **Failed** | The whole import failed. |
+
+    Leave all three unselected to turn alerts off. Alerts are off for new importers.
+  </Step>
+  <Step title="Choose recipients">
+    The **Recipients** section appears once you select an outcome. See [Recipients](#recipients).
+  </Step>
+  <Step title="Save">
+    Click **Save Changes**.
+  </Step>
+</Steps>
+
+## Recipients
+
+- **Account owner**: selected by default. The email goes to whoever currently owns the account.
+- **Team members**: in a team, each verified member is listed with their role. Select the members who should receive alerts.
+- **Additional email addresses**: type an address and press **Enter**, a comma or **Add**. You can paste several addresses separated by commas. You can add up to 10 extra addresses.
+
+Each recipient gets their own email, so recipients don't see each other's addresses. An address that appears more than once is sent one email.
+
+| Message | Cause |
+| --- | --- |
+| `You can add up to 10 email addresses.` | You've reached the limit of extra addresses. |
+| `"name@example" is not a valid email address.` | The address isn't a valid email address. |
+| `This email address already exists.` | The address is already in the list, or belongs to a team member you've selected. |
+
+## What the email contains
+
+The subject shows the outcome and the importer name:
+
+- `Import completed: <importer name>`
+- `Import completed with errors: <importer name>`
+- `Import failed: <importer name>`
+
+The email lists the importer, status, total rows, valid rows, rows with errors, columns with errors and the completion time (UTC). Click **View import** to open the importer's history on the [Imports](/dashboard-settings/imports) page. The uploaded file isn't attached.
+
+## How alerts behave
+
+- **One email per import.** Each import sends at most one alert to each recipient.
+- **Split imports.** When a [large file is split](/dashboard-settings/split-large-csv) into parts, CSVbox sends one email after all parts finish, with the totals of all parts combined. The status is **Success** if every row was imported, **Partial** if some rows were imported, and **Failed** if none were.
+- **Corrections.** If an import is reported as failed and its rows are then delivered after all, CSVbox sends one follow-up email with the real outcome.
+- **Retries.** If an email can't be sent, CSVbox retries it automatically, up to three attempts in total.
+- **Imports aren't affected.** A problem sending an alert never changes the import itself.
+- **Draft previews.** Imports made from a [draft's preview](/sheet-settings/sheet-drafts) never send alerts.
+- **Plan changes.** If your plan no longer includes alerts, emails stop straight away. Your settings are kept and apply again if you upgrade.
+
+## Drafts and copies
+
+When you edit an importer as a [draft](/sheet-settings/sheet-drafts), changes to its alerts apply to the live importer when you publish the draft. Discarding the draft discards them.
+
+Copying an importer doesn't copy its alert settings. Set them up again on the copy.
+
+## Who can change alerts
+
+Users with the Super Admin, Admin or Tech role can change alert settings. For other users the settings are read-only. See [Teams](/account/teams).

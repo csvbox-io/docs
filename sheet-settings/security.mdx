@@ -15,7 +15,7 @@ Select the geographic location of the servers and database for the user data.
 
 Data residency refers to the geographical location where data is stored. The location is usually important for regulatory or policy reasons. You can select the storage location of the data uploaded by your users.
 
-Go to **Edit Sheets** → **Options** → **Privacy & Security** section and select the location from the **Server & Data Storage Location** dropdown.
+Open the sheet, go to the **Security** tab, and select the location from the **Server & Data Storage Location** dropdown.
 
 <Frame>
   <img
@@ -24,7 +24,7 @@ Go to **Edit Sheets** → **Options** → **Privacy & Security** section and sel
   />
 </Frame>
 
-The US is the default location. The other option is Europe (Germany). The data uploaded by users then passes through servers and is stored in the database situated in the selected location only.
+**United States** is the default location. The other option is **Europe (Germany)**. The data uploaded by users then passes through servers and is stored in the database situated in the selected location only.
 
 <Note>
   You also have the option to not store the data at all. See [File delete policy](#file-delete-policy).
@@ -45,7 +45,7 @@ The image below shows how the data flows if you select Europe as the data reside
 
 Run the importer on select domains only.
 
-Go to **Edit Sheets** → **Options** → **Authorized Domains** and provide a list of authorized _domains/subdomains_ for embedding the importer. The embedded importer works on the whitelisted domains only.
+Open the sheet, go to the **Security** tab → **Authorized Domains**, and provide a list of authorized _domains/subdomains_ for embedding the importer. The embedded importer works on the whitelisted domains only.
 
 <Frame>
   <img
@@ -66,11 +66,15 @@ Go to **Edit Sheets** → **Options** → **Authorized Domains** and provide a l
 
 If a domain fails validation, the user sees an **Unauthorized domain** error instead of the importer.
 
+## Import from cloud storage
+
+Under **Import from Cloud Storage** → **Sources**, select the providers users can pick a file from instead of uploading it from their computer: **Google Drive / Google Sheets**, **Microsoft OneDrive**, and **Dropbox**. All sources are off by default. Users sign in to their own cloud account, and only the file types the importer accepts are shown. See [Cloud Import](/sheet-settings/cloud-import).
+
 ## Import links
 
 Import Links let you accept files from your users without a website or an app. Create an import page in a few clicks and share the link with your users, with no code required. It's an alternative to the import button that you set up by adding the integration code.
 
-You can turn the sheet's import link on or off with the **Import Links** setting. If import links are deactivated, users see a **File imports disabled** message instead of the importer.
+You can turn the sheet's import link on or off with the **Import Links** setting. Import links are **on** by default. The embedded importer works either way. If import links are deactivated, users see a **File imports disabled** message instead of the importer.
 
 To find the import link and add custom user attributes to it, see [Code Snippet](/sheet-settings/code-snippet).
 
@@ -91,6 +95,10 @@ Enable or disable the storage of user-uploaded data in CSVbox. You can decide ba
 - **Delete one month after file upload**: Data is stored on CSVbox storage and auto-deleted one month after upload.
 
 The policy applies to future uploads only. Changing it doesn't delete files that are already stored.
+
+### Delete stored files now
+
+To delete files that are already stored, click **Delete now** below the **File Delete Policy** dropdown and confirm. This deletes all files uploaded by your users for this sheet. It can't be undone, and the deleted files can no longer be downloaded from the dashboard.
 
 <Note>
   To keep user data off CSVbox servers and data stores entirely, see [Private Mode](/destinations/private-mode).

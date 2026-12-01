@@ -10,10 +10,10 @@ Import CSV files and Excel sheets directly into your [Airtable](https://airtable
     Select **Airtable** as the destination type.
   </Step>
   <Step title="Connect your Airtable">
-    Connect your Airtable by providing the credentials.
+    Connect your Airtable by providing the **Base ID** and a **Personal Access Token**.
 
     <Note>
-      Steps to get the Airtable API Key are described [here](https://support.airtable.com/hc/en-us/articles/219046777-How-do-I-get-my-API-key-). Steps to get the Base ID are described [here](https://support.airtable.com/docs/finding-airtable-ids#finding-ids-in-airtable-api).
+      Create a personal access token at [airtable.com/create/tokens](https://airtable.com/create/tokens). Give it the `data.records:read` and `data.records:write` scopes, and add the base you import into under **Access**. Airtable API keys are no longer supported by Airtable. Steps to get the Base ID are described [here](https://support.airtable.com/docs/finding-airtable-ids#finding-ids-in-airtable-api).
     </Note>
   </Step>
   <Step title="Set the target table">

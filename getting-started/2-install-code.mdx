@@ -3,12 +3,20 @@ title: "Install the Code"
 description: "Add a snippet of code to your app to start accepting spreadsheets from your users."
 ---
 
-Embed the CSVbox importer in your app with a short code snippet. Go to the **Code** tab of the sheet, find the integration code, and place it in your application where you want the import button to appear.
+Embed the CSVbox importer in your app with a short code snippet. Go to the **Code Snippet** tab of the sheet, find the integration code, and place it in your application where you want the import button to appear.
 
 ## Install the importer
 
+The snippet is available for HTML (plain JavaScript), React, Vue, and Angular. Vue and Angular each have two packages, depending on your framework version.
+
+<a id="react" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
+
+<a id="vue-js" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
+
+<a id="angular" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
+
 <Tabs>
-  <Tab title="JavaScript">
+  <Tab title="HTML">
     Sample code with basic usage:
 
     ```javascript
@@ -35,7 +43,7 @@ Embed the CSVbox importer in your app with a short code snippet. Go to the **Cod
     ```
 
     <Note>
-      Each sheet has a unique license key. Find it on the **Code** tab of the sheet page and pass it to the `CSVBoxImporter` function.
+      Each sheet has a unique license key. Find it on the **Code Snippet** tab of the sheet page and pass it to the `CSVBoxImporter` function.
     </Note>
   </Tab>
   <Tab title="React">
@@ -78,51 +86,35 @@ Embed the CSVbox importer in your app with a short code snippet. Go to the **Cod
     ```
 
     <Note>
-      Each sheet has a unique license key. Find it in the **Code** section of the sheet page and attach it to the `licenseKey` property of the `CSVBoxButton` component.
+      Each sheet has a unique license key. Find it on the **Code Snippet** tab of the sheet page and attach it to the `licenseKey` property of the `CSVBoxButton` component.
 
       The optional `render` property lets you pass in your own button to use in place of the standard CSVbox element.
     </Note>
   </Tab>
   <Tab title="Angular">
-    Install using npm:
+    There are two packages. Pick the one for your Angular version:
 
-    ```javascript
-    npm install @csvbox/angular
+    | Angular version | Package | Setup |
+    | --- | --- | --- |
+    | 14 – 20 | `@csvbox/angular2` | Standalone `CSVBoxButtonComponent` |
+    | 8 – 13 | `@csvbox/angular` | `CSVBoxAngularModule` (NgModule) |
+
+    Both packages provide the same `csvbox-button` component with the same inputs and events, so the examples on the rest of this page work with either.
+
+    **Angular 14 – 20**
+
+    ```bash
+    npm install @csvbox/angular2
     ```
 
-    <Note>
-      For Angular versions below 12, use `@csvbox/angular_8`. For Angular 12 and above, use `@csvbox/angular`.
-    </Note>
-
-    **Import**
-
-    Add `CSVBoxAngularModule` to your module imports.
-
-    ```javascript
-    import { CSVBoxAngularModule } from "@csvbox/angular";
+    ```typescript importer.component.ts
+    import { Component } from '@angular/core';
+    import { CSVBoxButtonComponent } from '@csvbox/angular2';
     
-    @NgModule({
-      ...
-      imports: [
-        ...
-        CSVBoxAngularModule
-      ]
-    })
-    ```
-
-    Once this is set up, you can import and access the `CSVBoxMethods` module in your app component file.
-
-    It brings the `csvbox-button` component into your project. Example:
-
-    ```text
-    <csvbox-button [licenseKey]="licenseKey" [imported]="imported.bind(this)" [user]="user">Import</csvbox-button>
-    ```
-
-    Basic usage:
-
-    ```javascript
     @Component({
-      selector: 'app-root',
+      selector: 'app-importer',
+      standalone: true,
+      imports: [CSVBoxButtonComponent],
       template: `
         <csvbox-button
           [licenseKey]="licenseKey"
@@ -130,28 +122,49 @@ Embed the CSVbox importer in your app with a short code snippet. Go to the **Cod
           [imported]="imported.bind(this)">
           Import
         </csvbox-button>
-      `
+      `,
     })
-    
-    export class AppComponent {
-    
-      title = 'example';
+    export class ImporterComponent {
       licenseKey = 'YOUR_LICENSE_KEY_HERE';
       user = { user_id: 'default123' };
     
       imported(result: boolean, data: any) {
-        if(result) {
-          console.log("Sheet uploaded successfully");
-          console.log(data.row_success + " rows uploaded");
-        }else{
-          console.log("There was some problem uploading the sheet");
+        if (result) {
+          console.log('Sheet uploaded successfully');
+          console.log(data.row_success + ' rows uploaded');
+        } else {
+          console.log('There was some problem uploading the sheet');
         }
       }
     }
     ```
 
+    **Angular 8 – 13**
+
+    ```bash
+    npm install @csvbox/angular
+    ```
+
+    Add `CSVBoxAngularModule` to your module imports:
+
+    ```typescript importer.module.ts
+    import { NgModule } from '@angular/core';
+    import { BrowserModule } from '@angular/platform-browser';
+    import { CSVBoxAngularModule } from '@csvbox/angular';
+    import { ImporterComponent } from './importer.component';
+    
+    @NgModule({
+      declarations: [ImporterComponent],
+      imports: [BrowserModule, CSVBoxAngularModule],
+      exports: [ImporterComponent],
+    })
+    export class ImporterModule {}
+    ```
+
+    Then use `csvbox-button` in your component, with the same template and class as the Angular 14 – 20 example above, minus the `standalone` and `imports` properties.
+
     <Note>
-      Each sheet has a unique license key. Find it in the **Code** section of the sheet page and attach it to the `licenseKey` property of the `AppComponent`.
+      Each sheet has a unique license key. Find it on the **Code Snippet** tab of the sheet page and attach it to the `licenseKey` property of your component.
     </Note>
 
     **Styling the button**
@@ -189,18 +202,25 @@ Embed the CSVbox importer in your app with a short code snippet. Go to the **Cod
     }
     ```
   </Tab>
-  <Tab title="Vue.js">
+  <Tab title="Vue">
+    There are two packages. Pick the one for your Vue version:
+
+    | Vue version | Package | Import |
+    | --- | --- | --- |
+    | Vue 3 | `@csvbox/vuejs3` | `import CSVBoxButton from '@csvbox/vuejs3'` (default export) |
+    | Vue 2 (2.6+) | `@csvbox/vuejs` | `import { CSVBoxButton } from '@csvbox/vuejs'` (named export) |
+
     Install using npm:
 
-    ```javascript
+    ```bash
+    # Vue 3
+    npm install @csvbox/vuejs3
+    
+    # Vue 2
     npm install @csvbox/vuejs
     ```
 
-    This gives you access to the `CSVBoxButton` component. Import the `CSVBoxButton` component into your project.
-
-    ```javascript
-    import { CSVBoxButton } from '@csvbox/vuejs'
-    ```
+    This gives you access to the `CSVBoxButton` component. The example below uses the Vue 2 import; for Vue 3, replace it with `import CSVBoxButton from '@csvbox/vuejs3';`.
 
     Include `CSVBoxButton` in your Vue `components`, and you're ready to get started.
 
@@ -249,7 +269,7 @@ Embed the CSVbox importer in your app with a short code snippet. Go to the **Cod
     ```
 
     <Note>
-      Each sheet has a unique license key. Find it in the **Code** section of the sheet page and attach it to the `licenseKey` property of the `CSVBoxButton` component.
+      Each sheet has a unique license key. Find it on the **Code Snippet** tab of the sheet page and attach it to the `licenseKey` property of the `CSVBoxButton` component.
     </Note>
 
     **Implementation demos**
@@ -266,7 +286,7 @@ Embed the CSVbox importer in your app with a short code snippet. Go to the **Cod
   - `18.213.249.53`
   - `3.73.26.144`
 
-  Only one of these addresses is in use at any time, but the active address can change at any time. Add them all to your allowlist to avoid interruptions in service.
+  Requests can come from any of these addresses, and more than one can be in use at the same time. Add them all to your allowlist to avoid interruptions in service.
 </Warning>
 
 ## Referencing the user
@@ -274,7 +294,7 @@ Embed the CSVbox importer in your app with a short code snippet. Go to the **Cod
 Configure **custom user attributes** in the installation code to identify the users on your platform and match them with their imports.
 
 <Tabs>
-  <Tab title="JavaScript">
+  <Tab title="HTML">
     Pass custom user attributes as input parameters to the `setUser` method. The custom user attributes are pushed to your destination along with the uploaded data.
 
     `user_id` is the only mandatory custom attribute. Apart from `user_id`, you can add up to 4 custom attributes in the `<key>: <value>` format. Example:
@@ -319,7 +339,7 @@ Configure **custom user attributes** in the installation code to identify the us
      }
     ```
   </Tab>
-  <Tab title="Vue.js">
+  <Tab title="Vue">
     Pass custom user attributes as an object to the `user` property of the `CSVBoxButton` component. The custom user attributes are pushed to your destination along with the uploaded data.
 
     `user_id` is the only mandatory custom attribute. Apart from `user_id`, you can add up to 4 custom attributes in the `<key>: <value>` format. Example:
@@ -377,7 +397,7 @@ Once the user uploads a file, the importer returns the status of the import alon
 You can write custom code to handle the success or failure conditions on the client side.
 
 <Tabs>
-  <Tab title="JavaScript">
+  <Tab title="HTML">
     The `result` and `data` variables are available in the `callback` function, which is triggered when the import completes.
 
     ```javascript
@@ -423,7 +443,7 @@ You can write custom code to handle the success or failure conditions on the cli
       }
     ```
   </Tab>
-  <Tab title="Vue.js">
+  <Tab title="Vue">
     The `onImport` property provides access to the `result` and `data` variables.
 
     ```javascript
@@ -447,13 +467,15 @@ These additional configuration options are available with the CSVbox importer.
 
 | Option | Type | Default | What it does |
 | --- | --- | --- | --- |
-| <span id="max_rows" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`max_rows` | `number` | `null` | Maximum number of data rows a single file can import. Headers are not counted: a file with 101 rows whose first row is the header has 100 data rows. |
+| <span id="max_rows" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`max_rows` | `number` | `null` | Maximum number of data rows a single file can import. Headers are not counted: a file with 101 rows whose first row is the header has 100 data rows. Overrides the sheet's **Max Rows** setting, but can only lower your plan's row limit: a value at or above the plan limit is ignored. |
 | <span id="max_rows_allow_submit" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`max_rows_allow_submit` | `boolean` | `true` | When a file has more rows than `max_rows`: if `true`, the user can submit the first `max_rows` rows; if `false`, the user can't submit any rows. |
 | <span id="max_rows_custom_message" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`max_rows_custom_message` | `string` | `null` | Custom message shown when a file has more rows than `max_rows`. Shown only when `max_rows_allow_submit` is `false`. |
 | <span id="min_rows" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`min_rows` | `number` | `null` | Minimum number of rows required for a single upload. |
 | <span id="min_rows_custom_message" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`min_rows_custom_message` | `string` | `null` | Custom message shown when a file has fewer rows than `min_rows`. |
 | <span id="language" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`language` | `string` | `null` | Importer frontend language. Overrides the default language set in the CSVbox dashboard. See [supported language codes](#supported-language-codes). |
 | <span id="allow_invalid" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`allow_invalid` | `boolean` | `0` | Whether users can submit the file even if it has validation errors. |
+| <span id="allow_invalid_confirmation" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`allow_invalid_confirmation` | `boolean` | Sheet setting | When invalid data is allowed, whether users must confirm before submitting data that still has errors. Overrides the **Ask / Don't ask for submit confirmation** setting on [Verify Data](/sheet-settings/import-steps/verify-data#allow-invalid-data). |
+| <span id="title" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`title` | `string` | `null` | Title shown at the top of the importer on the upload step. Overrides the **Title** set on [File Upload](/sheet-settings/import-steps/file-upload#title-and-help-text). An empty string restores the sheet's title. |
 | <span id="request_headers" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`request_headers` | `object` | `null` | Additional headers passed with each HTTP request, as `{ "Header-Name": "value" }` pairs. |
 | <span id="dynamic_list_request_headers" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`dynamic_list_request_headers` | `object` | `null` | Additional headers passed with each request to the [dynamic list API](/dashboard-settings/validations#dynamic-list). |
 | <span id="sample_template_url" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`sample_template_url` | `string` | `null` | URL from which end users download the sample CSV file. Use with `sample_template_button_text` to give each user a customized sample file. |
@@ -462,7 +484,7 @@ These additional configuration options are available with the CSVbox importer.
 | <span id="upload_file_url" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`upload_file_url` | `string` | `null` | URL of a file to preload into the importer, so users don't have to upload one. The importer loads the data when the user clicks **Import**. |
 | <span id="upload_file_worksheet_name" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`upload_file_worksheet_name` | `string` | `null` | Worksheet to load when the `upload_file_url` file has multiple tabs. |
 | <span id="theme" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`theme` | `string` | `null` | Theme applied at runtime: `light`, `light-custom`, `dark`, or `dark-custom`. If not set, the theme from the sheet dashboard is used. |
-| <span id="default_header_row" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`default_header_row` | `number` | `1` | Row auto-selected as the header on the **Header Selection** page. Rows are 1-indexed. |
+| <span id="default_header_row" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />`default_header_row` | — | — | Not supported as a runtime option, and ignored if passed. To pre-select the header row, set **Default Row Selection** on [Select Header](/sheet-settings/import-steps/select-header#default-row-selection). |
 
 <Accordion title="Supported language codes">
   | Value | Language |
@@ -473,10 +495,12 @@ These additional configuration options are available with the CSVbox importer.
   | `es` | Spanish |
   | `nl` | Dutch |
   | `pt` | Portuguese |
+  | `ar` | Arabic |
   | `th` | Thai |
   | `pl` | Polish |
   | `ro` | Romanian |
   | `he` | Hebrew |
+  | `sl` | Slovenian |
   | `ja` | Japanese |
   | `da` | Danish |
   | `tr` | Turkish |
@@ -497,14 +521,15 @@ These additional configuration options are available with the CSVbox importer.
   | `uk` | Ukrainian |
   | `fi` | Finnish |
   | `it` | Italian |
-  | `no` | Norwegian |
+  | `nb` | Norwegian Bokmål (`no` is also accepted) |
+  | `nn` | Norwegian Nynorsk |
   | `sv` | Swedish |
 </Accordion>
 
 The following examples set several of these options:
 
 <Tabs>
-  <Tab title="JavaScript">
+  <Tab title="HTML">
     Pass additional options as input parameters to the `setOptions` method.
 
     ```javascript
@@ -552,7 +577,7 @@ The following examples set several of these options:
     }
     ```
   </Tab>
-  <Tab title="Vue.js">
+  <Tab title="Vue">
     Pass the additional options as an object to the `options` property of the `CSVBoxButton` component.
 
     ```javascript
@@ -619,7 +644,7 @@ These additional importer events and properties are available.
 The following examples listen to these events:
 
 <Tabs>
-  <Tab title="JavaScript">
+  <Tab title="HTML">
     ```javascript
     <button class="btn btn-primary" data-csvbox disabled onclick="importer.openModal();">Import</button>
     <script type="text/javascript" src="https://js.csvbox.io/script.js"></script>
@@ -761,7 +786,7 @@ The following examples listen to these events:
     }
     ```
   </Tab>
-  <Tab title="Vue.js">
+  <Tab title="Vue">
     ```javascript
     <template>
       <div>
@@ -824,7 +849,7 @@ The following examples listen to these events:
 The importer assets load when the webpage loads. This can slow your app if you initialize multiple importers on the same page. As a workaround, defer loading the importer assets until the **Import** button is clicked by adding the `lazy: true` parameter to the initialization code.
 
 <Tabs>
-  <Tab title="JavaScript">
+  <Tab title="HTML">
     ```javascript
     let importer = new CSVBoxImporter("YOUR_LICENSE_KEY_HERE",{
         }, callback, { lazy: true });
@@ -895,7 +920,7 @@ The importer assets load when the webpage loads. This can slow your app if you i
     }
     ```
   </Tab>
-  <Tab title="Vue.js">
+  <Tab title="Vue">
     ```javascript
     <CSVBoxButton
           :licenseKey="licenseKey"

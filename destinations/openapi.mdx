@@ -25,10 +25,17 @@ The OpenAPI destination sends each row of your users' CSV or Excel data to an en
     Pick the endpoint you want to send data to, for example `POST /v1/prices - Create Tiered Price`.
   </Step>
   <Step title="Set the HTTP method">
-    Choose the method for the request, such as **POST** to create new records.
+    Choose the method for the request: **POST**, **PUT**, or **PATCH**. For example, use **POST** to create new records.
   </Step>
   <Step title="Choose the authentication type">
-    Select how the API verifies you (for example, **Bearer Token**) and enter your credentials in the field that appears, such as your **Bearer Token**.
+    Select how the API verifies you and enter your credentials in the fields that appear:
+
+    | Authentication type | What to enter | What CSVbox sends |
+    | --- | --- | --- |
+    | **None / No Authentication** | Nothing | No authentication header. |
+    | **Bearer Token** | **Bearer Token** | `Authorization: Bearer <token>` |
+    | **API Key** | **API Key** and an optional **Header Name** | The key in the header you name, for example `X-API-Key: <key>`. The header name defaults to `X-API-Key`. |
+    | **Basic Auth** | **Username** and **Password** | `Authorization: Basic <base64 of username:password>` |
   </Step>
   <Step title="Test the connection">
     Click **Test Connection**. A green checkmark means your settings are correct.

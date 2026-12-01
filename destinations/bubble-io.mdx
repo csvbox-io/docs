@@ -101,8 +101,11 @@ Create or update a data type in your Bubble app where you want to push the CSV d
     Fill in the following fields:
 
     - **App Name**: the name of your Bubble.io app.
-    - **Custom Domain Name**: if you have attached a custom domain name to your Bubble app, provide it here.
-    - **Environment**: pick the environment where you want the CSV data to be sent, either TEST/DEVELOPMENT or PRODUCTION/LIVE.
+    - **Custom Domain Name**: if you have attached a custom domain name to your Bubble app, provide it here, including `https://` or `http://`.
+    - **Version**: pick the version of your app where you want the CSV data to be sent:
+      - **TEST/DEVELOPMENT**: the development version, at `/version-test`.
+      - **PRODUCTION/LIVE**: the live version.
+      - **OTHER**: a custom app version you created in Bubble. Enter its name in **Version Name**. For example, the version name `staging` sends data to `/version-staging`.
     - **API Private Key**: the API token you generated while configuring the [API settings](/destinations/bubble-io#api-settings) in the Bubble app.
     - **Data Type**: the data type name where you want to push the CSV data.
   </Step>

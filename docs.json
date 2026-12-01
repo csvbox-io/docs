@@ -36,6 +36,7 @@
           "dashboard-settings/smart-date-and-number-formats",
           "dashboard-settings/sheet-tags",
           "dashboard-settings/import-analytics",
+          "dashboard-settings/imports",
           "dashboard-settings/split-large-csv",
           {
             "group": "AI Features",
@@ -67,6 +68,9 @@
           },
           "sheet-settings/display",
           "sheet-settings/security",
+          "sheet-settings/cloud-import",
+          "sheet-settings/sheet-drafts",
+          "sheet-settings/notifications",
           "sheet-settings/code-snippet",
           "sheet-settings/sheet-import-export",
           "sheet-settings/data-transforms",
@@ -131,6 +135,7 @@
           "destinations/google-cloud-storage",
           "destinations/github",
           "destinations/amazon-s3",
+          "destinations/azure-blob-storage",
           "destinations/ftp-server",
           "destinations/mysql",
           "destinations/postgresql",
@@ -150,6 +155,7 @@
           "destinations/xano",
           "destinations/xero",
           "destinations/openapi",
+          "destinations/stripe",
           "destinations/n8n",
           "destinations/pipedream",
           "destinations/automation-platforms",
@@ -162,7 +168,9 @@
         "pages": [
           "account",
           "account/teams",
-          "account/single-sign-on"
+          "account/single-sign-on",
+          "account/api-keys",
+          "account/billing"
         ]
       },
       {

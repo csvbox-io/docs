@@ -1,0 +1,120 @@
+---
+title: "View and manage import history"
+sidebarTitle: "Imports"
+description: "Filter your CSVbox import history, open import details and row error logs, download or delete raw files, and review AI credit usage per sheet."
+keywords:
+  - "imports"
+  - "import history"
+  - "raw file"
+  - "error log"
+  - "split import"
+  - "draft"
+---
+
+The **Imports** page lists every import into your importers, newest first. Use it to check whether an import succeeded, see why rows failed, and download or delete the file a user uploaded. Open it from **Imports** in the dashboard navigation.
+
+To see one importer's imports, open them from that importer: the page opens with the importer already selected in the **Sheet** filter.
+
+## The imports table
+
+| Column | Shows |
+| --- | --- |
+| **#** | Row number in the list. |
+| **Import ID** | The import's unique ID. |
+| **Sheet** | The importer the file was imported into. A **Draft** badge marks [preview imports](#draft-preview-imports). |
+| **Time** | When the import started, in your time zone. |
+| **Status** | **Success**, **Partial**, **Failed** or **Ongoing**. |
+| **Destination** | Where the data was sent. |
+| **Rows** | Rows delivered out of total rows. Click it on a partial or failed import to open the [error log](#error-log). |
+| **Raw File** | Download or delete the uploaded file. See [Raw files](#raw-files). |
+| **User ID** | The user ID you passed with the import. |
+| **Environment** | The environment you passed with the import. |
+| **Details** | Click the info icon to open the import details. |
+
+The table shows 10 imports per page.
+
+### Statuses
+
+| Status | Meaning |
+| --- | --- |
+| **Success** | All rows were delivered. |
+| **Partial** | Some rows were delivered and some failed. |
+| **Failed** | The import failed. |
+| **Ongoing** | The import is still running. |
+
+## Filter imports
+
+Filter the list by any combination of:
+
+- **Sheet**: one importer, or **All**.
+- **Import Id**: an exact import ID.
+- **Date Range**: imports started between two dates, inclusive.
+- **Status**: **All**, **Success**, **Ongoing**, **Partial** or **Failed**.
+- **User Id**: the user ID passed with the import.
+- **Environment**: the environment passed with the import.
+
+Click **Filter** to apply. On a phone, tap **Filters**, set the fields and tap **Apply Filters**.
+
+## Import details
+
+Click the info icon in the **Details** column to open **Import Details**. It shows, among other things:
+
+- Start time, end time and duration.
+- The file name, worksheet and file type.
+- How the import was made (**Embed Code**, **Importer** or **API**), the browser, device and language.
+- Destination type, total rows, uploaded rows and truncated rows.
+- Failed external validations, the environment and the customer user ID.
+- Whether the raw file is stored, and whether a webhook was fired.
+
+## Error log
+
+On a partial or failed import, the **Rows** value is red and clickable. Click it to open the **Error Log**, which lists each failed row with its row number and the error returned by your server, database or API. Messages that CSVbox generated start with `CSVBox:`.
+
+When the error is an HTML response, choose **Rendered HTML response from server** or **HTML response code from server** to switch between views, and **Copy Code** to copy it.
+
+## Raw files
+
+The **Raw File** column shows what happened to the file the user uploaded:
+
+| Shows | Meaning |
+| --- | --- |
+| Download and delete icons | The file is stored. Click the download icon to download it, or the delete icon to delete it. |
+| **Deleted** | The file was stored and has since been deleted. |
+| **Not Stored** | The file was never stored, because the importer's [file delete policy](/sheet-settings/security#file-delete-policy) is **Do not store the file**. |
+
+Stored files are kept for one month after upload, then deleted automatically.
+
+Deleting a raw file removes only the file. The import record and its details stay in the list. Confirm the deletion in the **Delete Raw File** dialog.
+
+<Note>
+  Download links are valid for 5 minutes. Click the icon again if a link expires.
+</Note>
+
+## Split imports
+
+When a [large file is split](/dashboard-settings/split-large-csv) into parts, the list shows one row for the whole import. Its **Rows** value is the total across all parts.
+
+Click the **+** icon next to the import ID to see the individual parts, each with its own status, rows and raw file. Searching by **Import Id** also finds individual parts.
+
+## Draft preview imports
+
+Imports made from a [draft's preview](/sheet-settings/sheet-drafts) are listed under the live importer with a **Draft** badge next to the importer name. Hover over the badge for details, or click it to open the live importer.
+
+## AI credit usage per sheet
+
+For importers that use [AI Pre-Import Transform](/dashboard-settings/ai-pre-import-transform), you can see how many AI prompt credits each run used.
+
+<Steps>
+  <Step title="Open the usage log">
+    Open the importer's settings, find **AI Pre-Import Transform**, and click **View Credit Usage Log**. A summary of recent runs opens.
+  </Step>
+  <Step title="Open the full history">
+    Click **View Full History** to open the full log for the importer.
+  </Step>
+</Steps>
+
+The log shows the all-time total of credits used by successful runs, and one row per run with the **Date**, **Status**, **Model**, **Tokens**, **Credits**, **From** (plan or purchased credits), **Est. Cost** and any **Error**. See [Plans, invoices and AI credits](/account/billing) for how credits work.
+
+## Who can see imports
+
+Users with the Super Admin, Admin or Tech role can open the Imports page. Finance users can't. In a team, the page lists all imports for that team's importers. See [Teams](/account/teams).

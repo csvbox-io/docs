@@ -19,7 +19,11 @@ CSVbox sends the imported CSV data to your selected Pipedream workflow as soon a
 
 <Steps>
   <Step title="Choose Pipedream as your destination">
-    In your CSVbox **Sheet Settings**, select **Pipedream** as the destination and click **Save**.
+    In your CSVbox **Sheet Settings**, select **Pipedream** as the destination.
+
+    Set **Rows To Post Per Chunk**: the number of rows CSVbox sends to your workflow in each request. When an import has 10,000 rows or more, 1,000 rows are sent per request, whatever this setting. Then click **Save**.
+
+    The **Request Path** field is read-only. It's filled in automatically when you connect the Pipedream trigger below.
   </Step>
   <Step title="Create a Pipedream trigger">
     1. Log in to your [Pipedream account](https://pipedream.com/).
@@ -34,7 +38,7 @@ CSVbox sends the imported CSV data to your selected Pipedream workflow as soon a
     </Frame>
   </Step>
   <Step title="Connect CSVbox to Pipedream">
-    In the trigger setup screen, paste your CSVbox **API Key** and **API Secret Key**. You can find these under **CSVbox Dashboard** → **Account Settings** → **API Keys**.
+    In the trigger setup screen, paste your CSVbox **API Key** and **API Secret Key**. You can find these on the [API Keys](https://app.csvbox.io/user/keys) page of your CSVbox dashboard (account menu → **API Keys**).
 
     <Frame>
       <img

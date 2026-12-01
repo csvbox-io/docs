@@ -161,8 +161,9 @@ When **Server-Side Validation (SSV)** is enabled, the data object received at th
 | --- | --- |
 | `ssv_enabled` | Indicates whether Server-Side Validation is active for the current sheet. |
 | `ssv_fail` | Set to **true** only when the server returns a **211 response code**, meaning the import failed due to SSV errors. |
-| `ssv_row_fail` | Number of rows that failed during server-side validation. |
-| `ssv_table_error` | True if a table-level validation error was returned by the server. |
+| `ssv_row_fail` | Number of distinct rows your server flagged with at least one `row` or `cell` error. A row with several errors counts once. Errors with a `row_id` beyond the number of rows in the import are not counted, and `cell` errors count only when `column` matches a sheet column name. |
+| `ssv_col_fail` | Number of distinct columns your server flagged with `column` errors. `0` if there are none. |
+| `ssv_table_error` | `1` if the server returned a table-level validation error, otherwise `0`. |
 
 Use these attributes to detect and respond to validation outcomes directly from your client application, for example by displaying custom messages, logging failed rows, or triggering retry logic.
 
@@ -187,6 +188,7 @@ Use these attributes to detect and respond to validation outcomes directly from 
   ssv_enabled: 1,
   ssv_fail: 1,
   ssv_row_fail: 3,
+  ssv_col_fail: 1,
   ssv_table_error: 1
 }
 ```
@@ -195,5 +197,6 @@ In this example:
 
 * `ssv_enabled` confirms that SSV is active.
 * `ssv_fail` is `true` because the server responded with a **211** code.
-* `ssv_row_fail` specifies the number of failed rows.
-* `ssv_table_error` is `false`, meaning the issue was at the row level rather than a table-level error.
+* `ssv_row_fail` is `3`: rows 1, 2, and 3 from the [example payload](#example-payload) each have at least one row or cell error.
+* `ssv_col_fail` is `1`: one column (`employee_id`) has a column-level error.
+* `ssv_table_error` is `1` because the payload also includes a table-level error.

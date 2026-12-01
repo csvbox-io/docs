@@ -3,9 +3,11 @@ title: "Document Metadata Fields"
 description: "Capture details such as author or invoice number straight from an uploaded file and import them as regular columns."
 ---
 
-Document Metadata Fields let a sheet capture details straight from an uploaded file, instead of asking the person uploading to type them in. A field like `Author`, `Invoice Number`, or a fixed label is filled in automatically the moment a file is uploaded, and it shows up alongside the rest of the imported data as a regular column.
+Document Metadata Fields let a sheet capture details straight from an uploaded file, instead of asking the person uploading to type them in. A field like `Author`, `Invoice Number`, or a fixed label is filled in automatically the moment a file is uploaded.
 
-You can configure up to 20 of these per sheet, each sourced a different way depending on what kind of information you need. Configuration is stored on `Sheet.pdf_metadata_config`; extraction is handled by `App\Services\PdfMetadataExtractor`, called from `AnalyzeController`.
+Captured values are available as `csvbox.metadata` in [Virtual Columns](/sheet-settings/virtual-columns), [Validation Functions](/sheet-settings/validation-functions), and [Data Transforms](/sheet-settings/data-transforms). To import a value alongside the rest of the data, return it from a virtual column, for example `return csvbox.metadata["Invoice Number"];`. For files sent through the [REST File API](/advanced-installation/rest-file-api), the values are returned in the `pdf_meta` object of the response.
+
+You can configure up to 20 of these per sheet, each sourced a different way depending on what kind of information you need.
 
 ## Why use Document Metadata Fields
 
@@ -15,11 +17,11 @@ You can configure up to 20 of these per sheet, each sourced a different way depe
 
 ## Field sources
 
-Each Document Metadata Field is filled in one of three ways.
+Each Document Metadata Field is filled in one of four ways.
 
 ### Static Value
 
-A fixed value typed in once. It applies to every upload processed through this sheet, which is useful for labels and tags that never change.
+Shown as **Static Text** in the dashboard. A fixed value typed in once. It applies to every upload processed through this sheet, which is useful for labels and tags that never change.
 
 _Example: `Batch Label` = "Q3 Vendor Import"_
 
@@ -31,17 +33,23 @@ _Example: `Author` = whoever created the PDF or Word document_
 
 ### Document Key-Value (Smart Match)
 
-Give the field a name to look for, like `Invoice Number`, and CSVbox finds the value printed next to that label on the page.
+Shown as **Document Key-Value Pair** in the dashboard. Give the field a name to look for, like `Invoice Number`, and CSVbox finds the value printed next to that label on the page.
 
 _Example: field name `Invoice Number` finds "INV-4471" on the page_
 
+### Line Match
+
+Enter a **Search term**. CSVbox finds the first line of the document text that contains the term and captures the text that follows it on that line, ignoring a leading `:` or `-`. If nothing follows the term on that line, the next line is captured instead. Use it when the label in the document differs from the field name, or when Document Key-Value doesn't pick up the value.
+
+_Example: field `PO` with search term `Purchase Order No.` captures "PO-88213" from the line "Purchase Order No.: PO-88213"_
+
 ## Supported file types
 
-| File type | Static Value | Native Document Property | Document Key-Value |
-| --- | --- | --- | --- |
-| PDF                     | Yes          | Yes                      | Yes                |
-| Word document (`.docx`) | Yes          | Yes                      | Yes                |
-| Image (`.jpg`, `.png`) | Yes | No | Yes |
+| File type | Static Value | Native Document Property | Document Key-Value | Line Match |
+| --- | --- | --- | --- | --- |
+| PDF | Yes | Yes | Yes | Yes |
+| Word document (`.docx`) | Yes | Yes | Yes | Yes |
+| Image (`.jpg`, `.png`) | Yes | No | Yes | Yes |
 
 <Note>
   If a value can't be found for a field, it's left blank for that upload. This never blocks or fails the import; the rest of the file still comes through normally.
@@ -57,25 +65,25 @@ _Example: field name `Invoice Number` finds "INV-4471" on the page_
     Scroll to the **Document Metadata Fields** section.
   </Step>
   <Step title="Add and name a field">
-    Add a field and give it a name. This becomes the column name people see once data is imported.
+    Click **Add Field** and give it a name. This is the key you use to read the value from `csvbox.metadata`.
   </Step>
   <Step title="Choose a source">
-    Choose how the field should be filled in: **Static Value**, **Native Document Property**, or **Document Key-Value**. Provide whatever it needs (a value to use, or a label to look for).
+    Choose how the field should be filled in: **Native Document Property**, **Document Key-Value Pair**, **Static Text**, or **Line Match**. **Static Text** needs a value, and **Line Match** needs a search term.
   </Step>
   <Step title="Save the fields">
-    Repeat for each detail to capture, then click **Save Metadata Fields**.
+    Repeat for each detail to capture, then save the File Upload settings with the step's **Save Changes** button. The fields are saved together with the rest of the step's settings; there is no separate save button.
   </Step>
 </Steps>
 
 <Warning>
-  Up to 20 metadata fields are allowed per sheet, and each field name must be unique.
+  Up to 20 metadata fields are allowed per sheet, and each field name must be unique. Fields with an empty name are dropped when you save.
 </Warning>
 
 From that point on, every matching upload gets these fields filled in automatically, with no extra steps for the person uploading.
 
 ### Example
 
-A sheet set up to receive vendor invoices, with three metadata fields configured, processes an upload named `invoice_4471.pdf`:
+A sheet set up to receive vendor invoices, with three metadata fields configured, processes an upload named `invoice_4471.pdf`. The values below are then available as `csvbox.metadata["Batch Label"]`, `csvbox.metadata["Author"]`, and `csvbox.metadata["Invoice Number"]`:
 
 | Field | Source | Value captured |
 | --- | --- | --- |

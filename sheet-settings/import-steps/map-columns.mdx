@@ -7,7 +7,11 @@ Map Columns is the third tab under **Sheet Settings** → **Import Steps**. On t
 
 ## Skip this step
 
-Skip the Column Mapping screen if there is an exact match of columns.
+Skip the Column Mapping screen. The options are:
+
+- **No**: always show the Column Mapping screen.
+- **Yes, only if there is exact column match**: skip the screen when every column in the file matches a template column.
+- **Yes, auto-map via AI (uses AI prompt credits)**: map the file columns to the template columns with AI and skip the screen. Each import that uses it consumes AI prompt credits.
 
 ## Help text
 
@@ -63,6 +67,11 @@ Sometimes each of your users has unique columns in their sheets that they want t
 To start accepting data from unmapped columns, select **Yes** for the **Accept Unmapped Columns?** field and save the sheet.
 
 The importer then starts accepting data from the unmapped columns that users submit.
+
+When **Accept Unmapped Columns?** is **Yes**, a second dropdown appears next to it:
+
+- **Hide unmapped columns on validation screen**: unmapped columns aren't shown on the [Verify Data](/sheet-settings/import-steps/verify-data) step.
+- **Show unmapped columns on validation screen**: unmapped columns appear on the Verify Data step, so users can review and edit them before submitting.
 
 ### Receiving data from unmapped columns
 
@@ -179,15 +188,14 @@ When the **Default Selection** option is set to **Yes**, all unmapped columns de
 
 ### Data from ignored columns
 
-Ignored columns aren't pushed to any destination. Only the metadata (the list of ignored columns) is pushed to the following destinations:
+Ignored columns aren't pushed to any destination, and their values are never sent. Only the metadata (the list of ignored column names, in `ignored_columns`) is sent, to the following:
 
-- [API/Webhook](/destinations#api--webhook)
-- [Zapier](/destinations/zapier)
-- [Client Side](/getting-started/3-receive-data#data-on-the-client-side)
+- [API/Webhook](/destinations#api--webhook): on every row object
+- [Import Complete Webhook](/getting-started/3-receive-data#import-complete-webhook): in the import summary
 
 #### Ignored column list
 
-In the API response JSON object, the list of ignored columns appears inside the `ignored_columns` object, as shown below. The `ignored_columns` object is visible only if ignored columns are activated. In the example below, check lines 16 and 36.
+In the API response JSON object, the list of ignored columns appears inside the `ignored_columns` object, as shown below. The `ignored_columns` object is visible only if ignored columns are activated. In the example below, check lines 16 and 32.
 
 ```json lines
 [
@@ -216,12 +224,8 @@ In the API response JSON object, the list of ignored columns appears inside the 
           "Name": "EPower Technology EP-600PM Power Supply 600W ATX12V 2.3 Single 120mm Cooling Fan Bare",
           "SKU": "AS-103824",
           "Price": "95.35",
-          "Quantity": "8",
-           "_ignored_data":{
-		"qualification": "MA",
-		"experience": "6"
-           }
-        },
+          "Quantity": "8"
+    },
     "custom_fields": {
       "user_id": "1002"
     },

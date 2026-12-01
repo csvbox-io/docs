@@ -75,7 +75,7 @@ Useful for:
 
 **Prompt**
 
-```
+```text
 Validate that email addresses contain a valid @ symbol and domain
 ```
 
@@ -88,7 +88,7 @@ Validate that email addresses contain a valid @ symbol and domain
 
 **Prompt**
 
-```
+```text
 Ensure phone numbers contain exactly 10 digits after removing special characters
 ```
 
@@ -101,7 +101,7 @@ Ensure phone numbers contain exactly 10 digits after removing special characters
 
 **Prompt**
 
-```
+```text
 Check that dates are in YYYY-MM-DD format and are not future dates
 ```
 
@@ -114,7 +114,7 @@ Check that dates are in YYYY-MM-DD format and are not future dates
 
 **Prompt**
 
-```
+```text
 Ensure end_date is greater than start_date
 ```
 
@@ -157,7 +157,7 @@ Useful for:
 
 **Prompt**
 
-```
+```text
 Combine first_name and last_name columns with proper capitalization
 ```
 
@@ -169,7 +169,7 @@ Combine first_name and last_name columns with proper capitalization
 
 **Prompt**
 
-```
+```text
 Multiply quantity and unit_price columns to create total_price
 ```
 
@@ -181,7 +181,7 @@ Multiply quantity and unit_price columns to create total_price
 
 **Prompt**
 
-```
+```text
 Convert dates from MM/DD/YYYY to Month DD, YYYY format
 ```
 
@@ -193,7 +193,7 @@ Convert dates from MM/DD/YYYY to Month DD, YYYY format
 
 **Prompt**
 
-```
+```text
 Create a status column based on due_date
 ```
 
@@ -230,7 +230,7 @@ Useful for:
 
 **Prompt**
 
-```
+```text
 Convert email addresses to lowercase and remove leading or trailing spaces
 ```
 
@@ -242,7 +242,7 @@ Convert email addresses to lowercase and remove leading or trailing spaces
 
 **Prompt**
 
-```
+```text
 Remove all non-numeric characters from phone numbers
 ```
 
@@ -254,7 +254,7 @@ Remove all non-numeric characters from phone numbers
 
 **Prompt**
 
-```
+```text
 Combine first_name and last_name columns with proper capitalization
 ```
 
@@ -266,7 +266,7 @@ Combine first_name and last_name columns with proper capitalization
 
 **Prompt**
 
-```
+```text
 Convert dates from MM/DD/YYYY format to YYYY-MM-DD
 ```
 
@@ -307,7 +307,7 @@ Useful for:
 
 **Prompt**
 
-```
+```text
 exactly 10 digits, no spaces or dashes
 ```
 
@@ -321,7 +321,7 @@ exactly 10 digits, no spaces or dashes
 
 **Prompt**
 
-```
+```text
 valid email format with @ symbol and domain
 ```
 
@@ -335,7 +335,7 @@ valid email format with @ symbol and domain
 
 **Prompt**
 
-```
+```text
 5 digit US zip code, optionally followed by hyphen and 4 digits
 ```
 
@@ -349,7 +349,7 @@ valid email format with @ symbol and domain
 
 **Prompt**
 
-```
+```text
 product code starting with 2 uppercase letters followed by exactly 4 digits
 ```
 
@@ -367,13 +367,13 @@ Short, focused prompts produce better results than large multi-step instructions
 
 Good:
 
-```
+```text
 Convert SKU values to uppercase
 ```
 
 Less effective:
 
-```
+```text
 Convert SKU values to uppercase, remove spaces, validate duplicates, generate category names, and create status values
 ```
 
@@ -381,13 +381,13 @@ Convert SKU values to uppercase, remove spaces, validate duplicates, generate ca
 
 Prefer:
 
-```
+```text
 Combine first_name and last_name
 ```
 
 Instead of:
 
-```
+```text
 Combine the user's names
 ```
 
@@ -404,7 +404,7 @@ Examples:
 
 Adding examples improves accuracy significantly. For example:
 
-```
+```text
 Convert dates from MM/DD/YYYY to YYYY-MM-DD. Example: 12/25/2023 → 2023-12-25
 ```
 
@@ -426,6 +426,8 @@ Recommended testing steps:
 ### Current limitations
 
 * Generates JavaScript functions and regex patterns only.
+* Prompts can be up to 2,000 characters long.
+* You can generate up to 10 times per minute. Past that, generation is refused with _Too many requests. Please wait before generating again._ Wait a minute and try again.
 * External APIs and network requests are not supported.
 * Browser APIs like localStorage and cookies can't be used.
 * Complex multi-step workflows may require multiple functions.
@@ -450,6 +452,8 @@ The AI can't:
 
 * Network issue
 * Temporary server-side issue
+* More than 10 generations in the last minute (_Too many requests. Please wait before generating again._)
+* Prompt longer than 2,000 characters
 * Prompt too complex
 * Prompt too ambiguous
 

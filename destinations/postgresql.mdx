@@ -22,8 +22,11 @@ Import CSV files and Excel sheets directly into your PostgreSQL tables.
       />
     </Frame>
   </Step>
+  <Step title="Test the connection">
+    Click **Test Connection**. **Map Columns** is enabled once the connection succeeds.
+  </Step>
   <Step title="Map columns">
-    Map the sheet columns to the table columns. You can also map custom attributes to table columns.
+    Map the sheet columns to the table columns. You can also map custom attributes to table columns. For the **Upsert** operation, set **Unique Key** to **Yes** for the columns that identify a record.
 
     <Frame>
       <img
@@ -34,8 +37,19 @@ Import CSV files and Excel sheets directly into your PostgreSQL tables.
   </Step>
 </Steps>
 
-Your users' CSV data is then appended directly to the PostgreSQL table.
+## Operation
+
+Choose the **Operation** in the destination settings:
+
+- **Insert** (default): every row is added to the table as a new record. Rows are written in batches.
+- **Upsert**: rows are written one at a time. For each row, CSVbox updates the records whose **Unique Key** columns match the row's values. If no record was updated, the row is inserted as a new record. Blank cells don't overwrite existing values.
+
+If no column is marked as a unique key, Upsert inserts every row, like Insert.
+
+<Warning>
+  **Upsert** is significantly slower than **Insert**, because it processes one row at a time and runs several queries per row. Add an index on your unique key columns to keep it fast.
+</Warning>
 
 <Note>
-  Boolean columns that use [Display as checkbox](/dashboard-settings/validations#display-as-checkbox) are pushed as `true` or `false`, which PostgreSQL accepts for boolean columns.
+  Boolean columns that use [Display as checkbox](/dashboard-settings/validations#display-as-checkbox) arrive as the text `true` or `false` and are written to the table unchanged, without conversion. Map them to a `boolean` column, which accepts these values, or to a text column. An integer column such as `smallint` rejects them.
 </Note>

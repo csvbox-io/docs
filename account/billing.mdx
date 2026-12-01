@@ -1,0 +1,117 @@
+---
+title: "Plans, invoices and AI credits"
+sidebarTitle: "Billing"
+description: "Change or cancel your CSVbox plan, download invoices, and buy AI prompt credits and AI document page credits from the Plans page."
+keywords:
+  - "billing"
+  - "plans"
+  - "invoices"
+  - "ai credits"
+  - "paddle"
+  - "subscription"
+---
+
+CSVbox billing lives on two pages in the user menu: **Plans**, where you change your subscription and buy AI credits, and **Invoices**, where you download receipts. Payments are processed by our reseller partner [Paddle](https://paddle.com/). For questions about renewals, upgrades and downgrades, see the [Account FAQ](/account).
+
+## Who can manage billing
+
+In a team, billing always applies to the team owner's subscription, credits and receipts, whoever makes the change.
+
+| Role | View plans | Change or cancel plan | Invoices and card details | Buy AI credits |
+| --- | --- | --- | --- | --- |
+| Super Admin | Yes | Yes | Yes | Yes |
+| Admin | Yes | Yes | Yes | Yes |
+| Finance | Yes | Yes | Yes | Yes |
+| Tech | Yes | No | No | No |
+
+A personal account (not in a team) has full access. See [Teams](/account/teams) for more about roles.
+
+## Plans
+
+Open the user menu and click **Plans**. The **Pricing Plans** page compares the plans side by side, including price per month, imports, max rows, data residency, branding removal, custom styling, AI features, team members, and the monthly AI document pages and AI credits each plan includes. Your current plan is marked **Current**.
+
+Use **Pay monthly** or **Pay yearly** to switch between monthly and yearly pricing. The table always shows the price per month; a yearly plan is charged for 12 months at once.
+
+### Change your plan
+
+<Steps>
+  <Step title="Choose a plan">
+    Click **Select** on the plan you want, then **Confirm**.
+  </Step>
+  <Step title="Pay">
+    If you don't have an active subscription, a Paddle checkout opens. If you do, the subscription is updated and the change is prorated.
+  </Step>
+  <Step title="Wait for confirmation">
+    CSVbox shows **Processing your payment...** until Paddle confirms the payment, then updates your plan.
+  </Step>
+</Steps>
+
+If you move to a plan with a lower row limit before your next billing date, you aren't charged straight away. Your current plan stays active until the billing date, and the new plan starts then. The confirmation shows both dates.
+
+<Note>
+  To change from a yearly to a monthly subscription, [contact us](https://share.hsforms.com/1ubpg6RBoQgKOISkRMEViwg5auur).
+</Note>
+
+### Cancel your plan
+
+Click **Cancel** on your current plan and confirm. You can keep using CSVbox until the end of your current billing cycle. The button then shows **Cancelled**.
+
+### Update your card
+
+Click **Update Card Info** under the plans table to change the payment method on your subscription.
+
+## Invoices
+
+Open the user menu and click **Invoices**. The page lists your payments, newest first, with the **Date** and **Amount** of each. Click **Invoice** in the **Receipt** column to open and download the receipt from Paddle.
+
+## AI credits
+
+The **AI Usage** section at the bottom of the Plans page shows two kinds of credits:
+
+| Credit type | Used by | How it's counted |
+| --- | --- | --- |
+| **AI document page credits** | [AI Document Import](/dashboard-settings/ai-document-import) | 1 credit per page |
+| **AI prompt credits** | [AI Pre-Import Transform](/dashboard-settings/ai-pre-import-transform) and AI column mapping | 1 credit per 1,000 AI tokens, rounded up |
+
+For each type, you have two balances:
+
+- **Plan credits (monthly)**: included with your plan. They reset at the start of each billing month.
+- **Purchased credits (lifetime)**: credits you buy. They never expire.
+
+CSVbox uses your monthly plan credits first, then your purchased credits. A request is refused only when both balances are empty.
+
+The AI prompt card appears when your plan includes prompt credits or you've bought some before.
+
+### Buy credits
+
+<Steps>
+  <Step title="Open the purchase dialog">
+    In **AI Usage**, click **Purchase Credits** on the document card or the AI prompt card.
+  </Step>
+  <Step title="Choose an amount">
+    Pick a pack or enter a custom amount. Credits cost $0.03 each.
+
+    | Credits | Price |
+    | --- | --- |
+    | 200 | $6.00 |
+    | 300 | $9.00 |
+    | 500 | $15.00 |
+    | Custom | $0.03 per credit, minimum $5 |
+  </Step>
+  <Step title="Pay">
+    Click **Continue** and complete the Paddle checkout. The credits are added when the payment is confirmed.
+  </Step>
+</Steps>
+
+If the page can't confirm the payment straight away, the credits appear once Paddle confirms it. Nothing is lost if you were charged.
+
+### When credits run low
+
+The team owner gets an email when usage reaches 90% and 100% of the available credits, with team members copied. If you have purchased credits, the percentage covers monthly and purchased credits together.
+
+When both balances are empty, AI features stop:
+
+- AI Document Import shows **Not enough AI credits to process this request.**
+- AI column mapping falls back to manual mapping.
+
+Buy more credits or upgrade your plan to continue.

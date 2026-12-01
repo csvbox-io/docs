@@ -10,7 +10,9 @@ Import CSV files and Excel sheets directly into your MySQL tables.
     Select **MySQL Database** as the destination type.
   </Step>
   <Step title="Connect your database">
-    Connect your MySQL database by providing the credentials.
+    Connect your MySQL database by providing the credentials: **Host**, **Port**, **Database**, **Username**, and **Password**. The host must be reachable from the internet; `localhost` and `127.0.0.1` aren't valid.
+
+    To connect over SSL, upload your server's CA certificate as a `.pem` file in **SSL Client Certificate**. CSVbox uses it to verify the server when it connects. For a managed database, this is the CA bundle your provider publishes.
   </Step>
   <Step title="Set the target table">
     Specify the table name where you want the data to be pushed.
@@ -22,8 +24,11 @@ Import CSV files and Excel sheets directly into your MySQL tables.
       />
     </Frame>
   </Step>
+  <Step title="Test the connection">
+    Click **Test Connection**. **Map Columns** is enabled once the connection succeeds.
+  </Step>
   <Step title="Map columns">
-    Map the sheet columns to the table columns. You can also map custom attributes to table columns.
+    Map the sheet columns to the table columns. You can also map custom attributes to table columns. For the **Upsert** operation, set **Unique Key** to **Yes** for the columns that identify a record.
 
     <Frame>
       <img
@@ -34,7 +39,18 @@ Import CSV files and Excel sheets directly into your MySQL tables.
   </Step>
 </Steps>
 
-Your users' CSV data is then appended directly to the MySQL table.
+## Operation
+
+Choose the **Operation** in the destination settings:
+
+- **Insert** (default): every row is added to the table as a new record. Rows are written in batches.
+- **Upsert**: rows are written one at a time. For each row, CSVbox updates the records whose **Unique Key** columns match the row's values. If no record matches, the row is inserted as a new record. Blank cells don't overwrite existing values.
+
+If no column is marked as a unique key, Upsert inserts every row, like Insert.
+
+<Warning>
+  **Upsert** is significantly slower than **Insert**, because it processes one row at a time and runs several queries per row. Add an index on your unique key columns to keep it fast.
+</Warning>
 
 <Note>
   Boolean columns that use [Display as checkbox](/dashboard-settings/validations#display-as-checkbox) are pushed as `1` or `0`, which fits a `TINYINT(1)` column.

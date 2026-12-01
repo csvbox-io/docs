@@ -16,16 +16,16 @@ AI Pre-Import Transform lets you write a plain-English instruction that automati
     Open your sheet's **Settings**.
   </Step>
   <Step title="Go to the File Upload tab">
-    Click the **File Upload** tab.
+    Click the **Import Steps** tab, then the **File Upload** tab.
   </Step>
   <Step title="Enable the transform">
-    Find **AI Pre-Import Transform** and set it to **Enabled**.
+    Find **AI Pre-Import Transform** and set it to **Yes**.
   </Step>
   <Step title="Enter your instruction">
-    Enter your instruction in the **Prompt** field.
+    Enter your instruction in the **Transform Instructions** field.
   </Step>
   <Step title="Save the settings">
-    Save your settings.
+    Save your settings. If **AI Pre-Import Transform** is set to **Yes** and **Transform Instructions** is empty, the settings aren't saved and you see the message _Please enter Transform Instructions when AI Pre-Import Transform is enabled._
   </Step>
 </Steps>
 
@@ -51,12 +51,18 @@ If the AI can't apply the transformation (for example, the file structure doesn'
 
 ## Credits
 
-AI Pre-Import Transform uses a separate credit pool from OCR credits.
+AI Pre-Import Transform uses AI prompt credits, a separate credit pool from the page credits used by [AI Document Import](/dashboard-settings/ai-document-import). Credits are charged only for uploads to a sheet that has Transform Instructions set.
 
 | Event                                 | Credit cost                                           |
 | ------------------------------------- | ----------------------------------------------------- |
 | AI processes a new file               | Based on actual token usage (1 credit = 1,000 tokens) |
 | Same file re-uploaded with no changes | 1 flat credit                                         |
+
+When your AI prompt credits run out, the transform is skipped and users see the original file.
+
+AI prompt credits are also used by AI auto-mapping in the Map Columns step, when **Skip this step?** is set to **Yes, auto-map via AI**. See [Map Columns](/sheet-settings/import-steps/map-columns).
+
+To see how credits were spent, click **View Credit Usage Log** below the Transform Instructions field.
 
 **Monthly plan credits** are used first each billing cycle. **Purchased credits** are used as overflow once the monthly quota is exhausted.
 
