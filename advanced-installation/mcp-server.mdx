@@ -65,6 +65,7 @@ The config block above is identical across clients. Only the file it goes in cha
 | ------------------- | ----------------------------------------------------------------- |
 | `CSVBOX_API_KEY` | All CSVbox API-backed tools |
 | `CSVBOX_API_SECRET` | All CSVbox API-backed tools |
+| `CSVBOX_API_BASE_URL` | Optional. Overrides the CSVbox API base URL. Defaults to `https://api.csvbox.io`. |
 | `ANTHROPIC_API_KEY` | Server-side schema generation using Claude models                 |
 | `OPENAI_API_KEY`    | Server-side schema generation using OpenAI models                 |
 | `LLM_PROVIDER`      | Disambiguates when both LLM keys are set                          |
@@ -91,7 +92,7 @@ You don't need an LLM API key to use the server. Without one, the `create_csvbox
 | `submit_file`                 | Submit a file for import, by URL or direct upload               | `POST /1.1/file`         |
 
 <Note>
-  There are no `get_sheet` or `list_sheet` tools. The CSVbox API itself has no GET or LIST endpoints for sheets.
+  The MCP server has no `get_sheet` or `list_sheet` tools. To read sheets, call the Sheet API directly: [List sheets](/advanced-installation/sheet-api/list-sheets) (`GET /1.1/sheet`) and [Get a sheet](/advanced-installation/sheet-api/get-sheet) (`GET /1.1/sheet/{sheet_license_key}`).
 </Note>
 
 ### update_sheet vs. patch_sheet
@@ -209,7 +210,7 @@ Allowed hosts: `cdn.jsdelivr.net`, `unpkg.com`, `cdnjs.cloudflare.com`. HTTPS on
   </Accordion>
 
   <Accordion title="How many tools does it expose?">
-    Nine tools and two MCP prompts. There's no `get_sheet` or `list_sheet`, because the CSVbox API itself has no GET or LIST endpoints for sheets.
+    Nine tools and two MCP prompts. The server has no `get_sheet` or `list_sheet` tool. To read sheets, use the Sheet API's [List sheets](/advanced-installation/sheet-api/list-sheets) and [Get a sheet](/advanced-installation/sheet-api/get-sheet) endpoints directly.
   </Accordion>
 
   <Accordion title="How do I install it?">

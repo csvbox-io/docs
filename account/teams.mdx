@@ -3,24 +3,33 @@ title: "Teams"
 description: "Organize and control access to CSVbox by adding team members."
 ---
 
-Invite additional members of your team to your CSVbox dashboard from the [Team](https://app.csvbox.io/user/team) page.
+Invite additional members of your team to your CSVbox dashboard from the [Teams](https://app.csvbox.io/user/teams) page.
 
-When you invite a new team member, you're asked what role they serve in your organization. CSVbox limits dashboard functionality based on a user's role. An admin in your team can change any user's role at any time.
+When you invite a new team member, you're asked what role they serve in your organization. CSVbox limits dashboard functionality based on a user's role. The Super Admin and Admins in your team can change any user's role at any time.
 
 ## Roles and access
 
 The roles and the dashboard areas each one can access (at a broad level) are:
 
-| Page | Super Admin | Admin | Tech | Finance |
+| Page or action | Super Admin | Admin | Tech | Finance |
 | --- | :-: | :-: | :-: | :-: |
 | Home | Yes | Yes | Yes | Yes |
 | Sheets | Yes | Yes | Yes | No |
 | Imports | Yes | Yes | Yes | No |
-| Plans | Yes | Yes | No | Yes |
+| Analytics | Yes | Yes | Yes | No |
 | Settings | Yes | Yes | Yes | No |
-| Teams | Yes | Yes | Yes | Yes |
+| Tags | Yes | Yes | Yes | No |
+| API Keys | Yes | Yes | Yes | No |
+| Plans (view) | Yes | Yes | Yes | Yes |
+| Change plan and buy AI credits | Yes | Yes | No | Yes |
+| Invoices | Yes | Yes | No | Yes |
+| Teams (view) | Yes | Yes | Yes | Yes |
+| Add, edit, and remove team members | Yes | Yes | No | No |
+| Single sign-on (SSO) | Yes | No | No | No |
 
 Each account has one super admin. The super admin can't be changed.
+
+Only the Super Admin can set up [single sign-on (SAML)](/account/single-sign-on) for the team.
 
 <Note>
   The maximum number of team members you can add depends on your [plan](https://csvbox.io/#pricing).

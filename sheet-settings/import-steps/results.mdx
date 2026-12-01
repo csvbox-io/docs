@@ -9,16 +9,16 @@ Results is the fifth tab under **Sheet Settings** → **Import Steps**. These se
 
 Control what happens to the importer dialog after the import is complete. This applies to the embedded importer only.
 
-- **Close on import complete (success or errors)**
-- **Close only when import is successfully completed**
-- **Do not close on import complete**
-- **Redirect only when import is successfully completed**
+- **Close on import complete (success or errors)**: the dialog closes as soon as the import finishes, whatever the result.
+- **Close only when import is successfully completed**: the dialog closes after a successful import. If the import fails, it stays open so the user can see what went wrong.
+- **Do not close on import complete**: the dialog stays open and shows the results screen. The user closes it.
+- **Redirect only when import is successfully completed**: after a successful import, the results screen is shown and the whole page (not just the dialog) navigates to the [Redirect page URL](#redirect-page-url). If the import fails, the user stays on the results screen.
 
 ## Redirect page URL
 
 Redirect end users to any page after a successful import.
 
-Specify a custom URL to redirect users to when an import completes successfully. This lets you direct users to a specific page immediately after the import and streamline your workflow.
+The **Redirect Page URL** field appears only when **Closing the import dialog box** is set to **Redirect only when import is successfully completed**, and it has no effect with the other options. Specify a custom URL to redirect users to when an import completes successfully. This lets you direct users to a specific page immediately after the import and streamline your workflow.
 
 <Frame>
   <img
@@ -34,7 +34,7 @@ Show custom messages when the import is completed.
 You can show customized success or failure messages when the import is complete. The messages can be:
 
 - **Static**: Any fixed text as per your requirements.
-- **Dynamic**: Provide an API to fetch the message text in real time. The importer appends metadata (`import_id`, `sheet_id`) to the API as query parameters, which helps determine the context and return relevant messages.
+- **Dynamic**: Provide an API to fetch the message text in real time. Choose the HTTP method (**GET** or **POST**) next to the URL, and use **Add Custom Headers** to send request headers, such as an authorization token, with each call. The importer appends metadata (`import_id`, `sheet_id`) to the URL as query parameters, which helps determine the context and return relevant messages. The response body is shown as the message. If the call fails, the default message is shown instead.
 
 <Frame>
   <img

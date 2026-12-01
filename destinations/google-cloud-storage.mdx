@@ -132,7 +132,7 @@ Each value becomes one folder name. Slashes (`/` and `\`) are removed from the v
 - If two columns share a name, the repeats are numbered `_2`, `_3` and so on. A blank column name becomes `column_<position>`. An [unmapped column](/sheet-settings/import-steps/map-columns#accept-unmapped-columns) named like a mapped one also gets a suffix. No value is overwritten. For example, `col1, col1` becomes `col1`, `col1_2`.
 - Text that is not valid UTF-8 is replaced with the replacement character (`�`), so the file stays valid JSON. For example, `Caf\xE9` becomes `Caf�`.
 
-Each file also carries your CSVBox user ID as custom metadata (`user_id`).
+Each file also carries the custom user attributes passed with `setUser` (or the `user` object of the REST File API) as custom object metadata, for example `user_id` and `team_id`. Only plain values (text, numbers, true/false) are written; nested objects and lists are skipped. Long keys and values are shortened, and attributes beyond about 8 KB in total are left out.
 
 ## Changing the bucket or key
 
@@ -164,7 +164,7 @@ Failed imports show a message on the import. The common ones:
 | Service account cannot write to the bucket | Grant it Storage Object Creator or Storage Object Admin on the bucket. |
 | Service account cannot overwrite an existing file | Grant Storage Object Admin, or use a file name that changes every import. |
 | Google Cloud Storage API is not enabled | Enable the Cloud Storage API for the project that owns the service account. |
-| Rate limit, Google is unavailable, or the network dropped | CSVBox retries a failed upload up to 3 times with short pauses. If it still fails, import again later. |
+| Rate limit, Google is unavailable, or the network dropped | CSVBox retries a failed upload up to 2 more times (3 attempts in all) with short pauses. If it still fails, import again later. |
 | The connection dropped, and Google then refused the retry | The file may already be in the bucket. Check the bucket before importing again. |
 | CSVBox Import Error. It has been notified to the team and will be resolved soon. | A problem on the CSVBox side. The team is notified automatically. |
 

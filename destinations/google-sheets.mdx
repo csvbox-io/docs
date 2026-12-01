@@ -10,18 +10,45 @@ Import CSV files and Excel sheets directly into [Google Sheets](https://www.goog
     Select **Google Sheets** as the destination type.
   </Step>
   <Step title="Connect your Google account">
-    Click the Google button and accept the relevant permissions.
-
-    <Note>
-      The importer requires permission to view the list of Google sheets in your account and to edit sheet data.
-    </Note>
+    Click the Google button and accept the relevant permissions. See [Permissions](#permissions).
   </Step>
-  <Step title="Set the target sheet">
-    Provide the Google sheet name, and specify the worksheet name where you want the data to be pushed.
+  <Step title="Choose the operation">
+    Select the **Operation**:
+
+    - **Add to Existing Google Sheet**: every import is added to one spreadsheet that you choose.
+    - **Add a New Google Sheet for each Import**: every import creates a new spreadsheet in your Google Drive. See [New spreadsheet for each import](#new-spreadsheet-for-each-import).
+  </Step>
+  <Step title="Select the spreadsheet">
+    For **Add to Existing Google Sheet**, click **Select Spreadsheet** and pick the spreadsheet in the Google file picker.
+
+    Optionally, enter the **Google Sheet Worksheet/Tab Name**. Leave it blank to add data to the first worksheet. The name is case-sensitive.
   </Step>
   <Step title="Map columns">
-    Map the template columns to the Google sheet columns. You can also map custom attributes to sheet columns.
+    Click **Map Columns** and map the template columns to the Google sheet columns. You can also map custom attributes to sheet columns.
+  </Step>
+  <Step title="Choose how data is added">
+    Under **Add data to Google Sheet by**, choose:
+
+    - **Appending after existing rows**: new rows are added below the rows already in the worksheet.
+    - **Deleting existing rows and then add new rows**: the existing rows are removed first, so the worksheet holds only the latest import.
   </Step>
 </Steps>
 
 Your users' CSV data is then added directly to the Google sheet.
+
+## New spreadsheet for each import
+
+With **Add a New Google Sheet for each Import**, each import creates a spreadsheet named `{import_id}_{user_id}`, where `user_id` is the custom user attribute you pass with `setUser`. To choose the name, pass the [`target_file_name`](/getting-started/2-install-code#target_file_name) option. The first row of the new spreadsheet holds the column headers, and the data is written to its first worksheet, `Sheet1`.
+
+## Permissions
+
+New connections ask for two Google permissions:
+
+- **Google Drive, limited to files you use with CSVbox**: CSVbox can open only the spreadsheets you pick in the file picker and the spreadsheets it creates. It can't see or open your other Drive files.
+- **Google Sheets**: to read and write the data in those spreadsheets.
+
+Because access is limited to the files you pick, choose the spreadsheet with **Select Spreadsheet** instead of typing its name.
+
+<Note>
+  Google accounts connected before this change keep their earlier, broader Drive permission. For those connections, you enter the **Google Sheet Name** and search for it instead of using the file picker. To move to the limited permission, click **Disconnect** and connect the account again.
+</Note>

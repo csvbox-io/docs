@@ -3,11 +3,25 @@ title: "Amazon S3"
 description: "Push uploaded files to the AWS S3 bucket of your choice."
 ---
 
-The files your users upload can be pushed to the AWS S3 bucket of your choice. Select **Amazon S3** as the destination type and provide the AWS credentials, the bucket/folder name, and the access policy for storing the files.
+The files your users upload can be pushed to the AWS S3 bucket of your choice. Select **Amazon S3** as the destination type and provide the AWS credentials (**Access Key ID** and **Secret Access Key**), the **AWS Region**, the **Bucket Name**, an optional **Path**, and the **Data Type**.
+
+## Object names
+
+Each import is stored as one S3 object at `{path}/{file name}.{extension}`:
+
+- **Path**: the folder inside the bucket, for example `imports/customers`. Leave it blank to write to the root of the bucket. Use `{UNIQUE_ID}` in the path to insert a timestamp, for example `imports/{UNIQUE_ID}`.
+- **File name**: `{import_id}_{user_id}` by default, where `user_id` is the custom user attribute you pass with the `setUser` method while installing the importer code. To choose the name for an import, pass the [`target_file_name`](/getting-started/2-install-code#target_file_name) option. Give the name without an extension.
+- **Extension**: `.csv` or `.json`, following the [data type](#s3-data-type) you choose.
+
+## Object metadata and tags
+
+All the custom user attributes you pass with `setUser`, including `user_id`, are saved on the object twice: as [user-defined metadata](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html) and as [object tags](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-tagging.html).
 
 <Note>
-  The data is stored as S3 objects named `{{import_id}}_{{user_id}}.csv`, where `user_id` is the custom user attribute you reference via the `setUser` method while installing the importer code. The other 4 custom user attributes are saved as the [user-defined metadata](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html) of the S3 object.
+  S3 allows at most 10 tags per object, with keys up to 128 characters and values up to 256 characters. Keep your custom user attributes within these limits, or S3 rejects the file.
 </Note>
+
+Access to the stored objects follows your bucket's own settings and policies.
 
 The AWS credentials need the following 3 minimum policies for uploading files to S3:
 

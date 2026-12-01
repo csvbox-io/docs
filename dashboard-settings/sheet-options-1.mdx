@@ -6,8 +6,10 @@ description: "Sheet-level settings that control error display, data location, se
 Sheet options control how the importer behaves for every upload against a sheet: what users see on each screen, where their data is stored, and how Excel files are interpreted.
 
 <Note>
-  These settings are also documented by the screen they belong to, under **Sheet Settings**: [File Upload](/sheet-settings/import-steps/file-upload), [Map Columns](/sheet-settings/import-steps/map-columns), [Verify Data](/sheet-settings/import-steps/verify-data), [Results](/sheet-settings/import-steps/results), [Display](/sheet-settings/display), and [Security](/sheet-settings/security).
+  These settings are also documented by the screen they belong to, under **Sheet Settings**: [File Upload](/sheet-settings/import-steps/file-upload), [Map Columns](/sheet-settings/import-steps/map-columns), [Verify Data](/sheet-settings/import-steps/verify-data), [Results](/sheet-settings/import-steps/results), [Display](/sheet-settings/display), [Security](/sheet-settings/security), and [Cloud Import](/sheet-settings/cloud-import).
 </Note>
+
+In the sheet editor, the security settings are on the **Security** tab, and the screen settings are on the **Import Steps** tab, under the screen they apply to (**File Upload**, **Select Header**, **Map Columns**, **Verify Data**, and **Results**). The dialog size is on the **Display** tab.
 
 | Setting | What it does |
 | --- | --- |
@@ -15,11 +17,16 @@ Sheet options control how the importer behaves for every upload against a sheet:
 | [Server & data location](#server-and-data-location) | Store user data in the US or Europe (Germany) |
 | [File delete policy](#file-delete-policy) | Store uploaded files for a month, or not at all |
 | [Domain authorization](#domain-authorization) | Run the importer only on domains you approve |
+| [Import from cloud storage](#import-from-cloud-storage) | Let users pick a file from Google Drive, OneDrive, or Dropbox |
+| [Import links](#import-links) | Turn uploads through the sheet's direct link on or off |
 | **File upload** | |
 | [Show file upload box](#show-file-upload-box) | Allow file uploads, or only copy-paste |
 | [Worksheet selection](#worksheet-selection) | Let users pick a worksheet from a multi-sheet Excel file |
 | [Import description](#import-description) | Let users describe the file they upload |
-| [Formatting in Excel files](#formatting-in-excel-files) | Control how Excel dates, times, and numbers are read |
+| [Excel output type](#excel-output-type) | Read Excel cells as formatted text or as raw stored values |
+| [Formatting in Excel files](#formatting-in-excel-files) | Control how Excel dates and numbers are read |
+| **Header selection** |  |
+| [AI Table Transform option](#ai-table-transform-option) | Show or hide the AI Table Transform option |
 | **Column mapping** | |
 | [Mapping choice](#mapping-choice) | Map file columns to template fields, or the reverse |
 | [Zero template columns](#zero-template-columns) | Accept files without any predefined template columns |
@@ -29,6 +36,7 @@ Sheet options control how the importer behaves for every upload against a sheet:
 | [Show error text](#show-error-text) | Show import failure messages to users |
 | [Import complete messages](#import-complete-messages) | Show custom success or failure messages |
 | [Resubmit button](#resubmit-button) | Push the same file again with one click |
+| [Closing the import dialog box](#closing-the-import-dialog-box) | Choose whether the importer closes, stays open, or redirects when an import finishes |
 | [Custom redirect URL](#custom-redirect-url) | Send users to a page of your choice after a successful import |
 | **Importer window** | |
 | [Importer dialog size](#importer-dialog-size) | Choose a medium or large dialog on desktop screens |
@@ -42,18 +50,20 @@ Sheet options control how the importer behaves for every upload against a sheet:
 
 <a id="server--data-location" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
 
+<a id="server-&-data-location" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
+
 ### Server & data location
 
 Choose the geographic location of the servers and database that hold your users' data.
 
 Data residency is the geographical location where data is stored, and it usually matters for regulatory or policy reasons. The US is the default location; the other option is Europe (Germany). Data uploaded by your users then passes through servers, and is stored in a database, in the selected location only.
 
-Go to **Edit Sheets** → **Options** → **Privacy & Security** section and select the location from the dropdown.
+Go to sheet settings → **Security** tab and select the location from the **Server & Data Storage Location** dropdown.
 
 <Frame>
   <img
     src="/images/locations.png"
-    alt={"Data location dropdown in Privacy & Security settings"}
+    alt={"Server and data storage location dropdown in the sheet security settings"}
   />
 </Frame>
 
@@ -74,7 +84,7 @@ The diagram below shows how the data flows when Europe is the data residency loc
 
 ### File delete policy
 
-Decide whether CSVbox stores the files your users upload.
+Decide whether CSVbox stores the files your users upload. Set it on the sheet settings **Security** tab under **File Delete Policy**.
 
 - **Do not store the file**: User-uploaded data isn't stored in the CSVbox datastore.
 - **Delete one month after file upload**: Data is stored on CSVbox storage and auto-deleted one month after upload.
@@ -96,7 +106,7 @@ Choose based on your privacy preferences or the requirements of the sheet.
 
 Run the importer on approved domains only.
 
-Go to **Edit Sheets** → **Options** → **Authorized Domains** and add the domains or subdomains where the importer may be embedded.
+Go to sheet settings → **Security** tab → **Authorized Domains** and add the domains or subdomains where the importer may be embedded.
 
 <Frame>
   <img
@@ -116,19 +126,31 @@ If you don't add any domain, the importer works on all domains. This is the defa
 
 If a domain fails validation, the user sees an **Unauthorized domain** error instead of the importer.
 
+### Import from cloud storage
+
+Let users pick a file from their own cloud account instead of uploading it from their computer.
+
+Go to sheet settings → **Security** tab → **Import from Cloud Storage** and switch on the sources you want to offer: **Google Drive / Google Sheets**, **Microsoft OneDrive**, or **Dropbox**. Only the file types the importer accepts are shown to the user. See [Cloud Import](/sheet-settings/cloud-import) for details.
+
+### Import links
+
+Allow or block uploads through the sheet's direct import link.
+
+Go to sheet settings → **Security** tab → **Import Links** and switch **Import link** on or off. When it is on, people can upload files by opening the sheet's link directly, without your embed code. When it is off, anyone who opens the link can't upload until you turn it back on. The embedded importer works either way. See [Import links](/advanced-installation/import-links#activating-import-links).
+
 ## File upload
 
 ### Show file upload box
 
 Allow users to upload spreadsheet files, or only to copy-paste data.
 
-To accept copy-pasted data only, hide the File Upload Box: go to sheet settings → **Display** → **File Upload** and select **No** for the **Show File Upload Box?** option.
+To accept copy-pasted data only, hide the File Upload Box: go to sheet settings → **Import Steps** → **File Upload** and select **No** for the **Show File Upload Box?** option.
 
 ### Worksheet selection
 
 Let users choose which worksheet to upload from an Excel file that has several.
 
-Go to sheet settings → **Display** → **File Upload** and select **Yes** for the **Allow Worksheet Selection** option. When this is set to **No**, the first worksheet is used.
+Go to sheet settings → **Import Steps** → **File Upload** and select **Yes** for the **Allow Worksheet Selection** option. When this is set to **No**, the first worksheet is used.
 
 ### Import description
 
@@ -136,7 +158,7 @@ Let users name or describe the file they're uploading.
 
 File names like `contacts.csv` or `Import 123.xlsx` lack context. Descriptions such as "Texas Customers" or "Parts from 2022 Catalog" make each import easier to identify. When enabled, a description box appears after the user selects the file.
 
-Go to **Sheet Settings** → **Display** tab → **File Upload** page → **Show import description** option and select **Yes**.
+Go to **Sheet Settings** → **Import Steps** tab → **File Upload** → **Show import description option?** and select **Yes**.
 
 <Frame>
   <img
@@ -169,9 +191,18 @@ Supported destinations:
   This feature is off by default. A description must be 3 to 100 characters long.
 </Note>
 
+### Excel output type
+
+Choose how the importer reads the cells of an Excel file.
+
+Go to sheet settings → **Import Steps** → **File Upload** → **Excel output type**:
+
+- **Formatted** (default): Cells are read as they are displayed in Excel, and the [date format](#formatting-in-excel-files) below is applied to date cells.
+- **Raw**: Every cell is read as its underlying stored value, without Excel's display formatting. For example, `15%` is read as `0.15`.
+
 ### Formatting in Excel files
 
-Control how dates, times, and numbers in Excel files are read.
+Control how dates and numbers in Excel files are read.
 
 Unlike CSV files, Excel files keep formatting, formulas, and cell types. The way Excel stores **dates**, **times**, and **numbers** internally can therefore lead to unexpected values during import. CSVbox lets you choose how each of these is interpreted.
 
@@ -190,29 +221,18 @@ Unlike CSV files, Excel files keep formatting, formulas, and cell types. The way
 
     **Date handling options**
 
-    - **Default**: Uses Excel's built-in logic to interpret the cell as a date. Best for files with consistent formatting and locale.
-    - **MM/DD/YYYY**: Forces the **Month-Day-Year** format. Example: `"03/04/2024"` → March 4, 2024
-    - **DD/MM/YYYY**: Forces the **Day-Month-Year** format. Example: `"03/04/2024"` → April 3, 2024
-    - **Custom**: Define a format like `YYYY-MM-DD`, `DD-MMM-YYYY`, or any other pattern that matches how your file stores dates. Example: `"12-Mar-2024"` → use custom format `DD-MMM-YYYY`
+    The date format applies to cells that Excel stores as dates (numeric serial values with a date format). The importer converts each such cell into text in the format you choose, so every date reaches your destination in the same pattern. Dates typed as plain text are read as they appear.
+
+    - **Default**: Uses Excel's built-in logic and reads the date as Excel displays it. Best for files with consistent formatting and locale.
+    - **MM/DD/YYYY**: Converts dates to **Month-Day-Year**. Example: March 4, 2024 → `03/04/2024`
+    - **DD/MM/YYYY**: Converts dates to **Day-Month-Year**. Example: March 4, 2024 → `04/03/2024`
+    - **YYYY-MM-DD**: Converts dates to **Year-Month-Day** with dashes. Example: March 4, 2024 → `2024-03-04`
+    - **YYYY/MM/DD**: Converts dates to **Year-Month-Day** with slashes. Example: March 4, 2024 → `2024/03/04`
+    - **Custom**: Define your own pattern in the **Custom Date Format** field, such as `DD-MMM-YYYY`. Example: March 4, 2024 → `04-Mar-2024`
 
     <Tip>
       If your dates are inconsistently formatted or mix text and numeric values, clean them in Excel first, or use the **Custom** option for better accuracy.
     </Tip>
-  </Tab>
-  <Tab title="Times">
-    Excel stores time values either as:
-
-    - **Numeric fractions** of a day (e.g., `0.5` represents 12:00 PM)
-    - **Formatted time strings** (e.g., `"14:30"`, `"2:30 PM"`, `"14:30:00"`)
-
-    This causes parsing issues when some cells are numbers and others are text. For example, `0.75` might mean `6:00 PM` (75% of a day), while `"06:00"` clearly means 6 AM but may be read as a string.
-
-    **Time handling options**
-
-    - **Default**: Uses Excel's formatting as-is. Suitable for simple, clean files.
-    - **HH:MM:SS**: Example: `"14:30:00"` → 2:30 PM
-    - **HH:MM AM/PM**: Example: `"2:30 PM"` → 14:30
-    - **Custom**: Define your own time pattern, such as `HH:mm` or `h:mm a`, based on your file's content.
   </Tab>
   <Tab title="Numbers">
     Excel often formats numbers in a way that changes how they appear:
@@ -236,7 +256,7 @@ Unlike CSV files, Excel files keep formatting, formulas, and cell types. The way
   </Tab>
 </Tabs>
 
-Date formatting is set **per sheet**, during file upload setup. Number formatting is set **per column**, for finer control.
+Date formatting is set **per sheet**, during file upload setup. Number formatting is set **per column**, for finer control. To read every cell of the file as its raw value, use the sheet-level [Excel output type](#excel-output-type) instead.
 
 #### Configure date formatting
 
@@ -245,7 +265,7 @@ Date formatting is set **per sheet**, during file upload setup. Number formattin
     Go to **Sheet Settings** → **Import Steps** → **File Upload** tab in your CSVbox dashboard.
   </Step>
   <Step title="Choose a date format">
-    In the **Formatting in Excel** section, choose your preferred option for **Date Format**.
+    In the **Formatting in Excel Files** section, choose your preferred option for **Date Format**: **Default**, **MM/DD/YYYY**, **DD/MM/YYYY**, **YYYY-MM-DD**, **YYYY/MM/DD**, or **Custom**. For **Custom**, enter the pattern in the **Custom Date Format** field.
   </Step>
   <Step title="Save the configuration">
     Save the configuration.
@@ -265,6 +285,14 @@ Date formatting is set **per sheet**, during file upload setup. Number formattin
     Save the configuration.
   </Step>
 </Steps>
+
+## Header selection
+
+### AI Table Transform option
+
+Show or hide the [AI Table Transform](/dashboard-settings/ai-table-transform) option on the header selection screen.
+
+Go to sheet settings → **Import Steps** → **Select Header** and choose **Yes** or **No** for **Show AI Table Transform option?**. The default is **Yes**.
 
 ## Column mapping
 
@@ -370,11 +398,24 @@ Show or hide the **Resubmit** button on the Import Success screen. It starts a n
   />
 </Frame>
 
+### Closing the import dialog box
+
+Choose what the embedded importer does when an import finishes. Go to sheet settings → **Import Steps** → **Results** → **Closing the import dialog box**:
+
+| Option | Behavior |
+| --- | --- |
+| **Close on import complete (success or errors)** | The importer closes when the import finishes, whatever the result. |
+| **Close only when import is successfully completed** | The importer closes only after a successful import, and stays open if there were errors. |
+| **Do not close on import complete** | The importer stays open on the results screen. |
+| **Redirect only when import is successfully completed** | The user is sent to the [redirect URL](#custom-redirect-url) after a successful import. |
+
+This setting applies to the embedded importer only.
+
 ### Custom redirect URL
 
 Send users to a page of your choice after a successful import.
 
-Specify the URL to redirect users to when an import completes successfully.
+Select **Redirect only when import is successfully completed** under [Closing the import dialog box](#closing-the-import-dialog-box), then enter the URL in the **Redirect Page URL** field that appears.
 
 <Frame>
   <img
@@ -387,7 +428,7 @@ Specify the URL to redirect users to when an import completes successfully.
 
 ### Importer dialog size
 
-Choose the size of the import dialog on large screens: **Medium** or **Large**. Pick the one that suits your import data structure (number of columns).
+Choose the size of the import dialog on large screens: **Large** (the default) or **Medium**. Pick the one that suits your import data structure (number of columns).
 
 Go to sheet settings → **Display** → **Importer Dialog Size**.
 
@@ -404,7 +445,7 @@ Go to sheet settings → **Display** → **Importer Dialog Size**.
 
 ### Hide cancel button
 
-Hide the **Cancel** button at the bottom-right corner of the importer.
+Hide the **Cancel** button at the bottom-right corner of the importer. Go to sheet settings → **Import Steps** → **File Upload** → **Hide Cancel Button**.
 
 The **X (close)** button at the top-right corner stays. Hiding **Cancel** helps prevent users from abandoning the import by accident and keeps them focused on the **Submit** button, which suits workflows where you want to guide users toward submission.
 

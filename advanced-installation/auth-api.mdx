@@ -55,10 +55,7 @@ POST https://api.csvbox.io/1.1/auth
 
 ### Body
 
-| Name | Type | Description |
-| --- | --- | --- |
-| `name` | string | Name of the user |
-| `age` | number | Age of the user |
+No request body is required. Any body you send is ignored.
 
 ### Response
 
@@ -66,7 +63,7 @@ POST https://api.csvbox.io/1.1/auth
 
 ```json 200 OK
 {
-  "message": "successfully authenticated",
+  "message": "Connected Successfully",
   "data": {
     "name": "John Doe",
     "email": "abc@xyz.com",
@@ -79,17 +76,16 @@ POST https://api.csvbox.io/1.1/auth
 
 | Status | Error | Example |
 | --- | --- | --- |
-| **400 Bad Request** | Missing or malformed headers | `{ "errors": "bad_request" }` |
-| **401 Unauthorized** | Invalid credentials | `{ "errors": "invalid_credentials" }` |
-| **403 Forbidden** | Account lacks permission | `{ "errors": "forbidden"}` |
-| **429 Too Many Requests** | Rate limit exceeded | `{ "errors": "rate_limited"}` |
+| **401 Unauthorized** | One or both key headers are missing | `{ "error": "Bad Request", "message": "API key or secret key is missing." }` |
+| **401 Unauthorized** | The keys don't match an account | `{ "error": "Invalid Credentials", "message": "API key or secret key is invalid." }` |
+| **429 Too Many Requests** | Rate limit exceeded | `{ "message": "Too Many Attempts." }` |
 
 ### Example requests
 
 <CodeGroup>
 
 ```javascript cURL
-curl -i -X GET "https://api.csvbox.io/1.1/auth" \
+curl -i -X POST "https://api.csvbox.io/1.1/auth" \
   -H "Accept: application/json" \
   -H "x-csvbox-api-key: <your-api-key>" \
   -H "x-csvbox-secret-api-key: <your-secret-key>"
@@ -98,6 +94,7 @@ curl -i -X GET "https://api.csvbox.io/1.1/auth" \
 ```javascript jQuery (for testing)
 $.ajax({
   url: "https://api.csvbox.io/1.1/auth",
+  method: "POST",
   headers: {
     "x-csvbox-api-key": "<api-key>",
     "x-csvbox-secret-api-key": "<secret-key>"
@@ -111,6 +108,7 @@ $.ajax({
 <?php
 $ch = curl_init("https://api.csvbox.io/1.1/auth");
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_POST, true);
 curl_setopt($ch, CURLOPT_HTTPHEADER, [
   "Accept: application/json",
   "x-csvbox-api-key: " . getenv('CSVBOX_API_KEY'),
@@ -133,7 +131,7 @@ import axios from "axios";
 
 async function testAuth() {
   try {
-    const res = await axios.get("https://api.csvbox.io/1.1/auth", {
+    const res = await axios.post("https://api.csvbox.io/1.1/auth", {}, {
       headers: {
         "Accept": "application/json",
         "x-csvbox-api-key": process.env.CSVBOX_API_KEY,
@@ -206,7 +204,7 @@ If authentication fails:
 | Headers | `x-csvbox-api-key`, `x-csvbox-secret-api-key` |
 | Protocol | HTTPS only |
 | Auth type | Server-to-server |
-| Test endpoint | `GET https://api.csvbox.io/1.1/auth` |
+| Test endpoint | `POST https://api.csvbox.io/1.1/auth` |
 
 <Note>
   Use this endpoint to verify your integration before making any other CSVbox API calls.

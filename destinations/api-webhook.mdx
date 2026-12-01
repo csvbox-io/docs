@@ -8,57 +8,97 @@ The data is pushed to a webhook endpoint configured in the sheet settings. You c
 
 The data is pushed in chunks of rows. You can configure the number of rows per chunk in the sheet settings.
 
+## HTTP method and headers
+
+Choose **POST** or **PATCH** in the dropdown next to the **API / Webhook URL To Post Data** field. Every chunk is sent with the method you pick.
+
+Click **Add Custom Headers** to send extra headers, such as an authorization token, with every request.
+
 ## Sample JSON POST to your API
 
-```javascript
+```json
 [
   {
     "import_id": 79418895,
+    "is_preview": false,
     "sheet_id": 55,
     "sheet_name": "Products",
     "row_number": 1,
     "total_rows": 5,
-    "env_name": "default", 
-    "original_filename": "products01_24.csv",
-    "row_data": {
-          "Name": "TP-Link TL-WN822N Wireless N300 High Gain USB Adapter",
-          "SKU": "AS-100221",
-          "Price": "33.00",
-          "Quantity": "3",
-          "Image URL": "https://cdn.shopify.com/s/files/1/1491/9536/products/31jJOj1DS5L_070b4893-b7af-482f-8a15-d40f5e06760d.jpg?v=1521803806"
-    },
+    "env_name": "default",
+    "original_filename": "products01_24.xlsx",
+    "file_sheet_name": "Sheet1",
     "custom_fields": {
       "user_id": "1a2b3c4d5e6f",
       "team_id": "sales2"
-    }
+    },
+    "row_data": {
+      "Name": "TP-Link TL-WN822N Wireless N300 High Gain USB Adapter",
+      "SKU": "AS-100221",
+      "Price": "33.00",
+      "Quantity": "3",
+      "Image URL": "https://cdn.shopify.com/s/files/1/1491/9536/products/31jJOj1DS5L_070b4893-b7af-482f-8a15-d40f5e06760d.jpg?v=1521803806"
+    },
+    "import_description": "Product Catalogue Jan 2024"
   },
   {
     "import_id": 79418895,
+    "is_preview": false,
     "sheet_id": 55,
     "sheet_name": "Products",
     "row_number": 2,
     "total_rows": 5,
-    "env_name": "default", 
-    "original_filename": "products01_24.csv",
-    "row_data":{
-          "Name": "EPower Technology EP-600PM Power Supply 600W ATX12V 2.3 Single 120mm Cooling Fan Bare",
-          "SKU": "AS-103824",
-          "Price": "95.35",
-          "Quantity": "8",
-          "Image URL": "https://cdn.shopify.com/s/files/1/1491/9536/products/71pRC5VjF-L_8f840eb9-6a47-407f-999c-490f7814159d.jpg?v=1521803806"
-        },
+    "env_name": "default",
+    "original_filename": "products01_24.xlsx",
+    "file_sheet_name": "Sheet1",
     "custom_fields": {
       "user_id": "1a2b3c4d5e6f",
       "team_id": "sales2"
-    }
-  },
+    },
+    "row_data": {
+      "Name": "EPower Technology EP-600PM Power Supply 600W ATX12V 2.3 Single 120mm Cooling Fan Bare",
+      "SKU": "AS-103824",
+      "Price": "95.35",
+      "Quantity": "8",
+      "Image URL": "https://cdn.shopify.com/s/files/1/1491/9536/products/71pRC5VjF-L_8f840eb9-6a47-407f-999c-490f7814159d.jpg?v=1521803806"
+    },
+    "import_description": "Product Catalogue Jan 2024"
+  }
 ]
 ```
 
-<Note>
-  The data arrives as HTTP POST requests. Each request contains an array of rows based on the chunk size defined in the sheet settings. Set the chunk size to 1 to receive one record per HTTP request.
+### Payload fields
 
-  If the row count is greater than 10,000, the chunk size defaults to 1000. A large row count with a small chunk size increases the processing time significantly.
+Every row object contains these fields:
+
+| Field | Description |
+| --- | --- |
+| `import_id` | ID of the import. All chunks of one import share it. |
+| `is_preview` | `true` when the import was made through the **Preview** of a draft sheet, `false` for imports through the live sheet. |
+| `sheet_id`, `sheet_name` | The sheet the data was imported into. |
+| `row_number` | Position of the row in the uploaded file. Use it to order rows when chunks arrive in parallel. |
+| `total_rows` | Number of rows in the import. |
+| `env_name` | The environment passed in the installation code, or `default`. |
+| `original_filename` | Name of the uploaded file. |
+| `file_sheet_name` | Name of the worksheet imported from an Excel file. Empty for CSV files and pasted data. |
+| `custom_fields` | The custom user attributes passed with `setUser`. |
+| `row_data` | The row's values, keyed by column name. |
+| `import_description` | The description the user entered, when [Show import description](/sheet-settings/import-steps/file-upload#show-import-description) is on. Empty otherwise. |
+
+These fields appear only when the related feature is in use:
+
+| Field | When it appears |
+| --- | --- |
+| `row_data._unmapped_data` | [Accept unmapped columns](/sheet-settings/import-steps/map-columns#accept-unmapped-columns) is on. Holds the values of the columns the user didn't map. |
+| `row_data._dynamic_data` | The sheet uses [dynamic columns](/advanced-installation/dynamic-columns). |
+| `row_data._virtual_data` | The sheet has [virtual columns](/sheet-settings/virtual-columns). |
+| `ignored_columns` | [Allow column to be ignored](/sheet-settings/import-steps/map-columns#allow-column-to-be-ignored) is on. Lists the columns the user marked as ignored. |
+| `is_multipart_import`, `multipart_import` | The file was [split into parts](/dashboard-settings/split-large-csv). `multipart_import` holds `multipart_import_id`, `total_parts`, `part_index`, the row's `row_number` across the whole file, and the `start_row` and `end_row` of the part. |
+
+<Note>
+  Each request contains an array of rows based on the chunk size defined in the sheet settings. Set the chunk size to 1 to receive one record per HTTP request.
+
+  When an import has 10,000 rows or more, the chunk size is fixed at 1,000, whatever the sheet setting. A large row count with a small chunk size increases the processing time significantly.
 </Note>
 
 <Note>
@@ -73,6 +113,144 @@ The webhook can be called in two modes to push the data to the destination:
 
 - **Sequential**: webhook APIs are invoked in sequential order, one after another.
 - **Parallel** (default): multiple webhook APIs are invoked concurrently, so your application receives chunks of rows in parallel. This reduces overall import time. However, your application needs to manage the order of data based on the `row_number` attribute.
+
+## Verify request signatures
+
+Turn on request signing to confirm that each request came from CSVbox and that its body wasn't changed in transit.
+
+<Steps>
+  <Step title="Save the sheet with API / Webhook as the destination">
+    Signing can be set up only after the destination is saved.
+  </Step>
+  <Step title="Turn on signing">
+    In **Sheet Settings** → **Destination**, under **Sign Outgoing Requests (HMAC-SHA256)**, turn on **Sign outgoing requests**. CSVbox generates a signing secret.
+  </Step>
+  <Step title="Copy the secret">
+    The secret is shown only once. Copy it and store it on your server, for example in an environment variable. If you lose it, click **Regenerate Secret** to create a new one. The old secret stops working at once.
+  </Step>
+</Steps>
+
+When signing is on, every request to your endpoint, for every chunk and every format, carries two extra headers:
+
+| Header | Value |
+| --- | --- |
+| `x-csvbox-timestamp` | The time the request was sent, in Unix seconds. |
+| `x-csvbox-signature` | HMAC-SHA256 of the string `{timestamp}.{raw request body}`, keyed with your signing secret, as lowercase hex. There is no prefix such as `sha256=`. |
+
+To verify a request:
+
+1. Read the raw request body, exactly as received, before any JSON or form parsing.
+2. Compute the HMAC-SHA256 of the `x-csvbox-timestamp` value, a `.`, and the raw body, using the secret as the key. Use the secret as-is; don't hex-decode it.
+3. Compare the result with `x-csvbox-signature` using a constant-time comparison.
+4. Reject the request if the timestamp is too old. A tolerance of 5 minutes works for most setups.
+
+Because the timestamp is part of the signed string, a captured request can't be replayed later with a new timestamp. For stricter protection, also store the signatures you've accepted within the tolerance window and reject any repeat.
+
+<CodeGroup>
+
+```javascript Node.js (Express)
+const crypto = require("crypto");
+const express = require("express");
+
+const app = express();
+const SECRET = process.env.CSVBOX_SIGNING_SECRET;
+const TOLERANCE_SECONDS = 300;
+
+// express.raw keeps the body as a Buffer, so it can be hashed exactly as sent.
+app.post("/csvbox-webhook", express.raw({ type: "*/*", limit: "50mb" }), (req, res) => {
+  const signature = req.get("x-csvbox-signature") || "";
+  const timestamp = req.get("x-csvbox-timestamp") || "";
+
+  const age = Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp));
+  if (!/^\d+$/.test(timestamp) || age > TOLERANCE_SECONDS) {
+    return res.status(401).send("Stale or missing timestamp");
+  }
+
+  const expected = crypto
+    .createHmac("sha256", SECRET)
+    .update(timestamp + ".")
+    .update(req.body)
+    .digest("hex");
+
+  const a = Buffer.from(expected);
+  const b = Buffer.from(signature);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(401).send("Invalid signature");
+  }
+
+  const rows = JSON.parse(req.body.toString("utf8"));
+  // Process rows here.
+  res.sendStatus(200);
+});
+```
+
+```php PHP
+<?php
+$secret = getenv('CSVBOX_SIGNING_SECRET');
+$tolerance = 300;
+
+$body = file_get_contents('php://input');
+$signature = $_SERVER['HTTP_X_CSVBOX_SIGNATURE'] ?? '';
+$timestamp = $_SERVER['HTTP_X_CSVBOX_TIMESTAMP'] ?? '';
+
+if (!ctype_digit($timestamp) || abs(time() - (int) $timestamp) > $tolerance) {
+    http_response_code(401);
+    exit('Stale or missing timestamp');
+}
+
+$expected = hash_hmac('sha256', $timestamp . '.' . $body, $secret);
+
+if (!hash_equals($expected, $signature)) {
+    http_response_code(401);
+    exit('Invalid signature');
+}
+
+$rows = json_decode($body, true);
+// Process rows here.
+http_response_code(200);
+```
+
+```python Python (Flask)
+import hashlib
+import hmac
+import os
+import time
+
+from flask import Flask, abort, request
+
+app = Flask(__name__)
+SECRET = os.environ["CSVBOX_SIGNING_SECRET"].encode()
+TOLERANCE_SECONDS = 300
+
+
+@app.route("/csvbox-webhook", methods=["POST", "PATCH"])
+def csvbox_webhook():
+    body = request.get_data()  # raw bytes, read before parsing
+    signature = request.headers.get("x-csvbox-signature", "")
+    timestamp = request.headers.get("x-csvbox-timestamp", "")
+
+    if not timestamp.isdigit() or abs(time.time() - int(timestamp)) > TOLERANCE_SECONDS:
+        abort(401)
+
+    expected = hmac.new(SECRET, timestamp.encode() + b"." + body, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, signature):
+        abort(401)
+
+    rows = request.get_json()
+    # Process rows here.
+    return "", 200
+```
+
+</CodeGroup>
+
+If you send data with **PATCH**, register the same handler for PATCH requests.
+
+<Note>
+  - The signature covers the exact bytes CSVbox sends. Parsing the body and serializing it again, for example with `JSON.stringify(req.body)`, changes the bytes and the check fails.
+  - With FORM Data, the signed body is the full multipart body, boundaries included. Many frameworks parse multipart bodies before your code runs, and PHP doesn't expose them through `php://input`. Use JSON or XML if you plan to verify signatures.
+  - An import that has already started keeps signing with the secret it started with. Requests signed with the new secret begin with the next import.
+  - Signing applies to this destination only. The [import complete webhook](/getting-started/3-receive-data#import-complete-webhook) isn't signed.
+</Note>
 
 <Tip>
   To get started quickly, test with [webhook.site](https://webhook.site) to get a webhook URL. For testing on your local machine, use [ngrok](https://ngrok.com/).

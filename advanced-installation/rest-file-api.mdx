@@ -52,7 +52,7 @@ POST https://api.csvbox.io/1.1/file
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | `x-csvbox-api-key` | String | Yes | API Key |
-| `content-type` | String | Yes | `application/json` |
+| `content-type` | String | Yes | Exactly `application/json`. A suffix such as `; charset=utf-8` is rejected with `415`. For a [direct file upload](#direct-file-upload), use `multipart/form-data`. |
 
 ### Request body
 
@@ -65,6 +65,9 @@ POST https://api.csvbox.io/1.1/file
 | `import.user` | Object | No | Object [referencing the user](/getting-started/2-install-code#referencing-the-user) |
 | `import.options` | Object | No | Object [referencing the import options](/advanced-installation/rest-file-api#options) |
 | `import.dynamic_columns` | Object | No | Object [referencing dynamic columns](/advanced-installation/dynamic-columns) |
+| `import.environment` | Object | No | [Environment variables](/advanced-installation/environment-variables) for this import. `environment.env_name` accepts only `production`, `staging`, or `development`; any other value returns `422`. |
+
+The `public_file_url` must respond to a `HEAD` request within 5 seconds, or the API returns `422` with `The file URL could not be accessed.` If the URL path has no file extension, the file type is resolved from the `Content-Type` the URL returns.
 
 <Warning>
   The columns in the file must be in the same order as configured in the sheet template, and the column names must match exactly. To have the importer auto-map the columns, set `options.auto_map` to `true`.
@@ -78,7 +81,7 @@ POST https://api.csvbox.io/1.1/file
 HTTP/1.1 200 OK
 {
   "import_id": 79418895,
-  "license_key":"jhkjsahjkhkjhkjhkjasdasd",
+  "is_preview": false,
   "sheet_id": 575,
   "sheet_name": "Products Import",
   "destination_type": "webhook",
@@ -118,9 +121,32 @@ HTTP/1.1 200 OK
       },
       "required": false
     }
-  ]
+  ],
+  "env_name": "production",
+  "environment": {
+    "env_name": "production"
+  },
+  "pdf_meta": {}
 }
 ```
+
+- `env_name` is the `environment.env_name` you sent, or `default` when none was sent.
+- `pdf_meta` contains the [document metadata fields](/dashboard-settings/ai-document-import/document-metadata-fields) extracted from a PDF, DOCX, or image file. It is an empty object for spreadsheet files.
+
+Some fields appear only in specific cases:
+
+| Field | When it appears |
+| --- | --- |
+| `ai_document_pages_processed` | The file was a PDF, DOCX, or image. The number of AI document pages it consumed. |
+| `rows_exceed_plan_limit`, `rows_limit`, `rows_in_file` | The table extracted from a PDF, DOCX, or image has more rows than your plan's row limit. |
+
+### Document and image files
+
+Besides CSV, XLS, and XLSX, the File API accepts PDF, DOC/DOCX, and image (JPG, JPEG, PNG) files when the sheet has [AI Document Import](/dashboard-settings/ai-document-import) enabled for that file type.
+
+- Only the **first table** found in the file is imported, since no user is present to choose a table.
+- Each page processed consumes AI document pages from your account.
+- If no table is found, the API returns `422` with `No table data found in the file.`
 
 ### Example request
 
@@ -285,16 +311,17 @@ axios(config)
 
 ## Direct file upload
 
-As an alternative to providing a public file URL, you can upload the file contents directly. Instead of `import.public_file_url`, use the following body parameter.
+As an alternative to providing a public file URL, you can upload the file contents directly. Send the request as `multipart/form-data` with two parts instead of a JSON body.
 
 ### Request body
 
-| Name | Type | Required | Description |
+| Part | Type | Required | Description |
 | --- | --- | --- | --- |
-| `import.file` | String | Yes | The contents of the file to be imported. |
+| `file` | File | Yes | The file to be imported. |
+| `import` | String | Yes | The `import` object as a JSON string, with the same fields as a URL import except `public_file_url`. |
 
 <Note>
-  Send the file with the `multipart/form-data` content type.
+  Send the file with the `multipart/form-data` content type. If the `file` part is missing, the API returns `422`.
 </Note>
 
 ### Example request
@@ -318,13 +345,23 @@ curl --location --request POST 'https://api.csvbox.io/1.1/file' \
 
 ## Rate limits
 
-The REST File API supports a limit of 30 requests per minute. This allotment replenishes at a rate of 2 requests per second. 
+The REST File API allows 30 requests per minute for each combination of client IP address and API key. The count resets at the end of each one-minute window. 
 
 Past the limit, the API returns a `429 Too Many Requests` error.
 
-All REST API responses include the `x-csvbox-file-api-call-limit` header, which shows how many requests the client has made and the total number allowed per minute.
+Responses include these headers:
 
-A `429` response also includes a `retry-after` header with the number of seconds to wait before retrying your query.
+| Header | Description |
+| --- | --- |
+| `X-Csvbox-File-Api-Call-Limit` | The maximum number of requests allowed per minute. |
+| `X-Csvbox-File-Api-Call-Remaining` | The number of requests left in the current window. |
+
+A `429` response also includes:
+
+| Header | Description |
+| --- | --- |
+| `Retry-After` | The number of seconds to wait before retrying. |
+| `X-Csvbox-File-Api-Call-Reset` | The Unix timestamp when the window resets. |
 
 ## Status and error codes
 
@@ -334,10 +371,19 @@ All API queries return HTTP status codes that tell you more about the response.
 
 The client doesn't have the correct authentication credentials.
 
-```
+```text
 HTTP/1.1 401 Unauthorized
 {
     "errors": "[API] Invalid API key or access token."
+}
+```
+
+If the API key is valid but doesn't belong to the account that owns the sheet, the response is:
+
+```text
+HTTP/1.1 401 Unauthorized
+{
+    "errors": "Invalid API key or access token."
 }
 ```
 
@@ -345,43 +391,81 @@ HTTP/1.1 401 Unauthorized
 
 The monthly import limit for the account plan is reached. Upgrade the plan to increase the import limit.
 
-```
+```text
 HTTP/1.1 402 Import Limit Reached
 {
     "errors": "The account has exceeded the import limit."
 }
 ```
 
-### 403 Forbidden
+For PDF, DOCX, and image files, `402` is also returned when the account has run out of AI document pages:
 
-The server is refusing to respond. This is typically caused by the File API being disabled.
-
-```
-HTTP/1.1 403 Access Denied
+```text
+HTTP/1.1 402
 {
-    "errors": "User does not have access."
+    "errors": "AI page limit exceeded and not enough credits"
 }
 ```
+
+<a id="403-forbidden" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
 
 ### 404 Not Found
 
 The referenced sheet was not found.
 
-```
+```text
 HTTP/1.1 404 Not Found
 {
     "errors": "Sheet not found."
 }
 ```
 
+### 415 Unsupported Media Type
+
+The `Content-Type` header doesn't match the request.
+
+```text
+HTTP/1.1 415 Unsupported Media Type
+{
+    "errors": "Content-Type must be application/json."
+}
+```
+
+For a direct file upload, the message is `Content-Type must be multipart/form-data.`
+
 ### 422 Unprocessable File
 
-The request body contains file errors. Typical causes are an incorrect file path, invalid file permissions, an incorrect file format, a corrupt file, or a file size that's too large.
+The request body or the file can't be processed.
 
-```
+```text
 HTTP/1.1 422 Unprocessable File
 {
-    "errors": "Invalid file format."
+    "errors": "Unsupported file format. Accepted formats: CSV, XLS, XLSX, PDF, DOCX, JPG, PNG."
+}
+```
+
+Other `422` messages include:
+
+| Message | Cause |
+| --- | --- |
+| `Missing or malformed request body.` | The `import` object is missing or isn't valid JSON. |
+| `The file URL could not be accessed.` | The `public_file_url` didn't respond successfully to a `HEAD` request within 5 seconds. |
+| `File upload is missing from the request.` | A multipart request has no `file` part. |
+| `The file type is not allowed for this sheet. Allowed types: ...` | The sheet's allowed file types don't include this file's type. |
+| `The file type is not allowed for OCR on this sheet.` | AI Document Import isn't enabled for this document or image type on the sheet. |
+| `No table data found in the file.` | No table was found in a PDF, DOCX, or image file. |
+
+When a field in the `import` object fails validation, the response also includes `validation_errors`, keyed by field:
+
+```text
+HTTP/1.1 422 Unprocessable File
+{
+    "errors": "environment.env_name must be one of: production, staging, development.",
+    "validation_errors": {
+        "environment.env_name": [
+            "environment.env_name must be one of: production, staging, development."
+        ]
+    }
 }
 ```
 
@@ -389,7 +473,7 @@ HTTP/1.1 422 Unprocessable File
 
 The client has exceeded the [rate limit](/advanced-installation/rest-file-api#rate-limits).
 
-```
+```text
 HTTP/1.1 429 Too Many Requests
 {
     "errors": "API Rate limit reached. Reduce request rates to resume uninterrupted service."
@@ -400,10 +484,10 @@ HTTP/1.1 429 Too Many Requests
 
 An internal error occurred in CSVbox. Report such errors to our team.
 
-```
+```text
 HTTP/1.1 500 Internal Server Error
 {
-    "errors": "An unexpected error occurred."
+    "message": "We're currently experiencing a temporary issue and are working diligently to resolve it. Thank you for your patience - we'll be back up shortly."
 }
 ```
 
@@ -420,11 +504,17 @@ The following additional configuration options are available with the File API.
 ### has_header
 
 - **Type**: Boolean
-- **Default**: `0`
-- **Description**: Specify whether the file contains a header row. Acceptable values are `0` (no header) and `1` (has a header row).
+- **Default**: `1`
+- **Description**: Specify whether the file contains a header row. Acceptable values are `0` (no header) and `1` (has a header row). The first row is treated as a header unless you send `0`.
 
 ### auto_map
 
 - **Type**: Boolean
 - **Default**: `false`
 - **Description**: Enable automatic column mapping in cases where an exact match is not found.
+
+### target_file_name
+
+- **Type**: String
+- **Default**: Null
+- **Description**: The name of the file (or Google Sheets tab) written to a file-based destination such as Amazon S3, Google Cloud Storage, Azure Blob Storage, FTP, GitHub, or Google Sheets. If not set, a name based on the import ID is used.

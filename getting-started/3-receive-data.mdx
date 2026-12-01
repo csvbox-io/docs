@@ -13,12 +13,14 @@ This sample JSON response is sent to an API/webhook destination:
 [
   {
     "import_id": 79418895,
+    "is_preview": false,
     "sheet_id": 55,
     "sheet_name": "Products",
     "row_number": 1,
     "total_rows": 1009,
     "env_name": "default", 
     "original_filename": "products01_24.csv",
+    "file_sheet_name": "",
     "row_data": {
           "Name": "TP-Link TL-WN822N Wireless N300 High Gain USB Adapter",
           "SKU": "AS-100221",
@@ -28,16 +30,19 @@ This sample JSON response is sent to an API/webhook destination:
     },
     "custom_fields": {
       "user_id": "1002"
-    }
+    },
+    "import_description": ""
   },
   {
     "import_id": 79418895,
+    "is_preview": false,
     "sheet_id": 55,
     "sheet_name": "Products",
     "row_number": 2,
     "total_rows": 1009,
     "env_name": "default", 
     "original_filename": "products01_24.csv",
+    "file_sheet_name": "",
     "row_data":{
           "Name": "EPower Technology EP-600PM Power Supply 600W ATX12V 2.3 Single 120mm Cooling Fan Bare",
           "SKU": "AS-103824",
@@ -47,10 +52,53 @@ This sample JSON response is sent to an API/webhook destination:
         },
     "custom_fields": {
       "user_id": "1002"
-    }
-  },
+    },
+    "import_description": ""
+  }
 ]
+```
 
+### Row payload fields
+
+Every row object contains these fields. If you turn on request signing for the API/Webhook destination, each request also carries signature headers; see [Verify request signatures](/destinations/api-webhook#verify-request-signatures).
+
+| Field | Description |
+| --- | --- |
+| `import_id` | ID of the import. |
+| `is_preview` | `true` when the import was made from a sheet draft's preview. See [Sheet drafts](/sheet-settings/sheet-drafts). |
+| `sheet_id`, `sheet_name` | ID and name of the sheet. |
+| `row_number`, `total_rows` | Position of the row in the import and the total number of rows. |
+| `env_name` | Environment the importer was opened with. |
+| `original_filename` | Name of the file the user uploaded. |
+| `file_sheet_name` | Name of the worksheet that was imported from an Excel file. Empty for CSV files. |
+| `row_data` | The row values, keyed by sheet column name. |
+| `custom_fields` | The user attributes passed to the importer. |
+| `import_description` | The description the user entered for the import, if the import description field is enabled. Empty otherwise. |
+
+Some fields are added only in specific cases:
+
+| Field | When it is sent |
+| --- | --- |
+| `is_multipart_import`, `multipart_import` | The file was [split into parts](/dashboard-settings/split-large-csv). `multipart_import` contains `multipart_import_id` (the ID that groups all parts), `part_index`, `total_parts`, `row_number` (the row's position in the whole file), `start_row`, and `end_row`. |
+| `ignored_columns` | **Allow Column To Be Ignored** is enabled on the sheet. Lists the columns the user chose to ignore. |
+| `row_data._unmapped_data` | **Accept Unmapped Columns?** is enabled on the sheet. Contains the values of file columns that were not mapped to a sheet column. |
+| `row_data._virtual_data` | The sheet has active virtual columns. Contains the virtual column values. |
+| `row_data._dynamic_data` | The sheet has dynamic columns. Contains the dynamic column values. |
+
+For example, a row from a multipart import includes:
+
+```json
+{
+  "is_multipart_import": true,
+  "multipart_import": {
+    "multipart_import_id": 79418890,
+    "total_parts": 4,
+    "part_index": 2,
+    "row_number": 25001,
+    "start_row": 25001,
+    "end_row": 50000
+  }
+}
 ```
 
 <Warning>
@@ -74,10 +122,11 @@ Optionally, subscribe to the import complete event webhook on the sheet settings
     "row_count": 100,
     "row_success": 98,
     "row_fail": 2,
-    "import_status": "Partial",
+    "import_status": "partial",
     "import_starttime": 87987897897,
     "import_endtime": 90890890809,
-    "original_filename": "example-01.csv",
+    "file_sheet_name": "",
+    "import_description": "",
     "raw_file": "https://file-download-link",
     "custom_fields": {
       "user_id": "Z1001"
@@ -91,9 +140,19 @@ Optionally, subscribe to the import complete event webhook on the sheet settings
       { "Price": "Sale Price" },
       { "Quantity": "Inventory"},
       { "Image URL": "Img"}
-    ]
+    ],
+    "ignored_columns": [],
+    "virtual_columns": ["Total Value"]
   }
 ```
+
+`import_status` is lowercase: `success`, `partial`, or `failed`.
+
+`ignored_columns` is sent only when **Allow Column To Be Ignored** is enabled on the sheet, and `virtual_columns` (the names of the sheet's active virtual columns) only when the sheet has any. To send custom headers with this webhook, click **Add Custom Headers** below the **Webhook URL for import complete event** field on the sheet **Destination** tab.
+
+<Note>
+  The import complete webhook isn't signed. Request signing with the `x-csvbox-signature` and `x-csvbox-timestamp` headers applies only to the row data sent to an API/Webhook destination. See [Verify request signatures](/destinations/api-webhook#verify-request-signatures).
+</Note>
 
 <a id="data-at-client-side" />
 

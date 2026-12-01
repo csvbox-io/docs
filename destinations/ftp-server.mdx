@@ -3,8 +3,26 @@ title: "FTP Server"
 description: "Push uploaded files to your FTP server."
 ---
 
-The files your users upload can be pushed to your FTP server. Select **FTP** as the destination type and provide the connection details and the folder name for storing the files.
+The files your users upload can be pushed to your FTP server. Select **FTP Server** as the destination type and provide the connection details and the folder name for storing the files.
 
 <Note>
-  The data is stored as CSV files named `{{import_id}}_{{user_id}}.csv`, where `user_id` is the custom user attribute you reference via the `setUser` method while installing the importer code.
+  The data is stored as CSV files named `{{import_id}}_{{user_id}}.csv`, where `user_id` is the custom user attribute you reference via the `setUser` method while installing the importer code. To choose the name for an import, pass the [`target_file_name`](/getting-started/2-install-code#target_file_name) option, without an extension.
 </Note>
+
+## Settings
+
+| Setting | Description |
+| --- | --- |
+| **Connection Type** | **FTP** or **SFTP**. See [Connection types](#connection-types). |
+| **Host** | The IP address or hostname of your server. `localhost` and `127.0.0.1` aren't valid. |
+| **Port** | The port of your FTPS server, usually `21`. Ignored for SFTP. |
+| **Username** and **Password** | The login for your server. Password login only; SSH keys aren't supported. |
+| **Path** | The folder on the server where files are stored, for example `imports/customers`. Leave it blank to use the login folder. Use `{UNIQUE_ID}` in the path to insert a timestamp. |
+| **Include headers in the file?** | **Yes** (default) writes the column names as the first row. **No** writes only the data rows. |
+
+The files are UTF-8 CSV files with a byte order mark, so Excel opens them correctly.
+
+## Connection types
+
+- **FTP**: connects with explicit FTPS (FTP over TLS) in passive mode, on the port you enter. The server must support TLS. Plain, unencrypted FTP isn't supported, and connections to servers without TLS fail.
+- **SFTP**: connects over SSH on port 22. The **Port** field is ignored, so the server must accept SFTP on port 22.

@@ -19,6 +19,7 @@ A destination is where the importer pushes the data your users upload. You choos
 | [API / Webhook](/destinations/api-webhook) | Webhook |
 | [Amazon S3](/destinations/amazon-s3) | File storage |
 | [Google Cloud Storage](/destinations/google-cloud-storage) | File storage |
+| [Azure Blob Storage](/destinations/azure-blob-storage) | File storage |
 | [GitHub](/destinations/github) | Code repository |
 | [FTP Server](/destinations/ftp-server) | File storage |
 | [MySQL](/destinations/mysql) | Database |
@@ -38,6 +39,7 @@ A destination is where the importer pushes the data your users upload. You choos
 | [Neon](/destinations/neon) | Database |
 | [Xano](/destinations/xano) | No-code backend |
 | [Xero](/destinations/xero) | Accounting |
+| [Stripe](/destinations/stripe) | Payments |
 | [Open API](/destinations/openapi) | Any OpenAPI-described API |
 | [n8n](/destinations/n8n) | Automation platform |
 | [Pipedream](/destinations/pipedream) | Automation platform |
@@ -71,6 +73,10 @@ Push the files your users upload to the AWS S3 bucket of your choice, in CSV or 
 ## Google Cloud Storage
 
 Send every import to a bucket in your own Google Cloud Storage as a single file, in CSV or JSON format. More information [here](/destinations/google-cloud-storage).
+
+## Azure Blob Storage
+
+Send every import to a container in your Azure Storage account as a CSV file, authenticated with a SAS token. More information [here](/destinations/azure-blob-storage).
 
 ## GitHub
 
@@ -129,3 +135,7 @@ Send your users' CSV and Excel data to a Xano API endpoint, using your API group
 ## Xero
 
 Import user CSV files and Excel sheets into your Xero organisation, including contacts, invoices, payments, and bank transactions. More information [here](/destinations/xero).
+
+## Stripe
+
+Create records in your Stripe account from your users' CSV and Excel data. Connect with your Stripe secret key, pick a Stripe API endpoint, and map your columns to its fields. More information [here](/destinations/stripe).

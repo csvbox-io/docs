@@ -47,7 +47,9 @@ After mapping, all future imports through your CSVbox importer automatically pus
 ## Notes
 
 * Ensure that the BigQuery table schema matches the data types in your uploaded CSV to avoid type mismatch errors.
-* CSVbox uses the **Service Account credentials** only to insert data. No other operations are performed.
+* CSVbox loads the rows with BigQuery **load jobs**, sending the data as newline-delimited JSON in batches. It doesn't use streaming inserts, so the rows appear once each load job finishes, and the imported rows aren't subject to streaming-insert quotas or costs.
+* CSVbox uses the **Service Account credentials** only to read the table schema and load data. No other operations are performed.
+* The service account needs two roles: **BigQuery Data Editor** (`roles/bigquery.dataEditor`) on the dataset or table, to write the data, and **BigQuery Job User** (`roles/bigquery.jobUser`) on the project, to run the load jobs.
 
 ## Example configuration
 
@@ -62,4 +64,4 @@ After mapping, all future imports through your CSVbox importer automatically pus
 
 * **Invalid JSON key**: ensure the key file is not modified and is a valid service account key.
 * **Table not found**: confirm that the specified table exists in the dataset.
-* **Permission denied**: verify that your service account has the `BigQuery Data Editor` role or higher.
+* **Permission denied**: verify that your service account has both the `BigQuery Data Editor` and `BigQuery Job User` roles. Without `BigQuery Job User`, the load job can't start even when the account can write to the table.

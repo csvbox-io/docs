@@ -17,27 +17,27 @@ Add help text to the header selection page, separately for each language. The he
 
 ## Default row selection
 
-Choose which row is pre-selected on the header selection step. If you leave it empty, the first row is selected.
+Choose which row is pre-selected on the header selection step. Enter a row number from 1 to 500; rows are 1-indexed. If you leave it empty, the first row is selected.
 
-If your users' files usually have a title or blank rows above the headers, set the `default_header_row` option so the right row is already selected on the **Header Selection** page. Rows are 1-indexed.
+If your users' files usually have a title or blank rows above the headers, set **Default Row Selection** so the right row is already selected on the **Header Selection** page. In the [Sheet API](/advanced-installation/sheet-api), this is `steps.select_header.default_row`.
 
-```javascript
-importer.setOptions({
-    default_header_row: 3
-})
-```
-
-Also available as an installation parameter: [`default_header_row`](/getting-started/2-install-code#default_header_row). See [Options](/getting-started/2-install-code#default_header_row) on the Install the Code page for how to pass this option in each framework.
+<Note>
+  The default header row is a sheet setting only. It can't be set at runtime with an importer option such as `default_header_row`.
+</Note>
 
 ## Show encoding option
 
-Show or hide the character set selection list to users. UTF-8 is the default.
+Show or hide the character set selection list to users.
+
+Next to this option, the **Default** list sets the encoding used to read uploaded files when the user doesn't pick one. UTF-8 is the default. The list offers 36 encodings, including UTF-8, UTF-16LE/BE, windows-1250 to windows-1258, windows-874, the ISO-8859 family, KOI8-R/U, IBM866, macintosh, GBK, gb18030, Big5, EUC-JP, Shift_JIS, and EUC-KR. Choose a different default if your users' files commonly come from a system that doesn't export UTF-8, for example older Excel versions on Windows (windows-1252) or Japanese systems (Shift_JIS).
 
 ## Show switch row/columns option
 
 Show or hide the option that lets users switch rows and columns.
 
-## Show Table transform option
+<a id="show-table-transform-option" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
+
+## Show AI Table Transform option
 
 Show or hide the **Transform with AI** button and the callout next to it. This is set to **Yes** by default. Select **No** to stop users from changing the structure of their table with [AI Table Transform](/dashboard-settings/ai-table-transform). In the [Sheet API](/advanced-installation/sheet-api), this is `steps.select_header.table_transform`.
 
@@ -51,7 +51,7 @@ If uploaded files have headers the importer can't use as they are, such as two-r
 
 ## AI Table Transform
 
-Users can also change the structure of their own table on this step. The **Transform with AI** button lets them describe a change in plain English, such as splitting a column, renaming headers, or reordering columns, before they map columns. It's shown by default and needs no setup. To hide it, set [Show Table transform option](#show-table-transform-option) to **No**. See [AI Table Transform](/dashboard-settings/ai-table-transform).
+Users can also change the structure of their own table on this step. The **Transform with AI** button lets them describe a change in plain English, such as splitting a column, renaming headers, or reordering columns, before they map columns. It's shown by default and needs no setup. To hide it, set [Show AI Table Transform option](#show-ai-table-transform-option) to **No**. See [AI Table Transform](/dashboard-settings/ai-table-transform).
 
 ## Track drop-offs
 

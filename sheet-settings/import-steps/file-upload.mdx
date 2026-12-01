@@ -1,6 +1,6 @@
 ---
 title: "File Upload"
-description: "Settings for the first import step: language, file types, size limits, upload box, worksheet selection, import descriptions, and how Excel dates, times, and numbers are read."
+description: "Settings for the first import step: language, file types, size limits, upload box, worksheet selection, import descriptions, cloud import, and how Excel dates and numbers are read."
 ---
 
 File Upload is the first tab under **Sheet Settings** → **Import Steps**, and the first screen of the importer. These settings control how users add their data and how Excel files are interpreted. The settings below appear in the same order as in the dashboard.
@@ -17,7 +17,7 @@ Set a **Title** and **Help Text** for the upload page, separately for each langu
 
 ## Sample CSV template
 
-Upload a sample file that users can download to see the format your importer expects. To give each user a different sample file, use the [`sample_template_url`](/getting-started/2-install-code#sample_template_url) and [`sample_template_button_text`](/getting-started/2-install-code#sample_template_button_text) options instead.
+Upload a sample file that users can download to see the format your importer expects. The file must be smaller than 200 KB and must be one of the types selected under [Allowed file types](#allowed-file-types) (CSV, XLS, or XLSX). To give each user a different sample file, use the [`sample_template_url`](/getting-started/2-install-code#sample_template_url) and [`sample_template_button_text`](/getting-started/2-install-code#sample_template_button_text) options instead.
 
 ## Split large files
 
@@ -29,11 +29,17 @@ Automatically split large CSV files into smaller parts for faster, more reliable
 
 When it's enabled, a CSV file that exceeds the **Rows per Import** limit is processed in parts, and each part reuses the same column mappings. When it's disabled, the entire CSV file is processed as a single upload.
 
+When splitting is on, **User Confirmation Required after Each Import?** controls what happens between parts:
+
+- **No**: the next part starts automatically.
+- **Yes**: the user confirms before each next part is imported.
+- **No, only if there are no errors**: the next part starts automatically unless the current part has errors, in which case the user is asked.
+
 See [Split Large CSV](/dashboard-settings/split-large-csv) for the rows per import limit, user confirmation between parts, and how multipart imports appear on the Imports page.
 
 ## File size limit
 
-The maximum file size, in MB, that a user can upload.
+The maximum file size, in MB, that a user can upload. Enter a whole number from 1 to 500.
 
 ## Custom validation message
 
@@ -55,7 +61,7 @@ Skip tables from an AI import by row or column count, using **Min Rows**, **Max 
 
 ### Document metadata fields
 
-Define which document metadata fields to capture on each import, across any supported file type (PDF, DOCX, images). Captured values are available as `csvbox.metadata` in virtual columns, validation functions, and data transform functions. See [Document Metadata Fields](/dashboard-settings/ai-document-import/document-metadata-fields).
+Define which document metadata fields to capture on each import, across any supported file type (PDF, DOCX, images). You can add up to 20 fields. Each field has a name and a source: **Native Document Property**, **Document Key-Value Pair**, **Static Text**, or **Line Match** (the last two take a value or search term). Captured values are available as `csvbox.metadata` in virtual columns, validation functions, and data transform functions. See [Document Metadata Fields](/dashboard-settings/ai-document-import/document-metadata-fields).
 
 ## Show copy-paste data option
 
@@ -155,31 +161,26 @@ If Excel stores the date as a number (`45025`) and the importer misinterprets th
 
 #### Date handling options
 
-- **Default**: Uses Excel's built-in logic to interpret the cell as a date. Best for files with consistent formatting and locale.
-- **MM/DD/YYYY**: Forces interpretation using the **Month-Day-Year** format. Example: `"03/04/2024"` → March 4, 2024
-- **DD/MM/YYYY**: Forces interpretation using the **Day-Month-Year** format. Example: `"03/04/2024"` → April 3, 2024
-- **YYYY-MM-DD** and **YYYY/MM/DD**: Force interpretation using the **Year-Month-Day** format.
-- **Custom**: Define a custom format like `YYYY-MM-DD`, `DD-MMM-YYYY`, or any other pattern based on how your Excel file stores the date. Example: `"12-Mar-2024"` → use custom format `DD-MMM-YYYY`
+The date format applies to cells that Excel stores as dates (numeric serial values with a date format). The importer converts each such cell into text in the format you choose, so every date reaches your destination in the same pattern. Dates typed as plain text are read as they appear.
+
+- **Default**: Uses Excel's built-in logic and reads the date as Excel displays it. Best for files with consistent formatting and locale.
+- **MM/DD/YYYY**: Converts dates to **Month-Day-Year**. Example: March 4, 2024 → `03/04/2024`
+- **DD/MM/YYYY**: Converts dates to **Day-Month-Year**. Example: March 4, 2024 → `04/03/2024`
+- **YYYY-MM-DD**: Converts dates to **Year-Month-Day** with dashes. Example: March 4, 2024 → `2024-03-04`
+- **YYYY/MM/DD**: Converts dates to **Year-Month-Day** with slashes. Example: March 4, 2024 → `2024/03/04`
+- **Custom**: Define your own pattern in the **Custom Date Format** field, such as `DD-MMM-YYYY`. Example: March 4, 2024 → `04-Mar-2024`
 
 <Tip>
   If your dates are inconsistently formatted or include a mix of text and numeric formats, consider cleaning them in Excel first, or use the **Custom** option for better accuracy.
 </Tip>
 
-### Time formatting issues in Excel
+<a id="time-formatting-issues-in-excel" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
 
-Excel stores time values either as:
+<a id="time-handling-options" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
 
-- **Numeric fractions** of a day (e.g., `0.5` represents 12:00 PM)
-- **Formatted time strings** (e.g., `"14:30"`, `"2:30 PM"`, `"14:30:00"`)
-
-This causes parsing issues when some cells are numbers and others are text. For example, `0.75` might mean `6:00 PM` (75% of a day), while `"06:00"` clearly means 6 AM but may be read as a string.
-
-#### Time handling options
-
-- **Default**: Uses Excel's formatting as-is. Suitable for simple, clean files.
-- **HH:MM:SS**: Example: `"14:30:00"` → 2:30 PM
-- **HH:MM AM/PM**: Example: `"2:30 PM"` → 14:30
-- **Custom**: Define your own time pattern, such as `HH:mm` or `h:mm a`, based on your file's content.
+<Note>
+  **Date Format** is the only sheet-level Excel formatting option. There's no sheet-level time setting: to accept time values in a specific format, use a column of type **Time** and set its **Time Format** in the column settings. See [Validations](/dashboard-settings/validations).
+</Note>
 
 ### Number formatting issues in Excel
 
@@ -189,7 +190,7 @@ Excel often applies formatting to numeric values that changes how they appear:
 - A value of `1200` might appear as `$1,200.00`
 - A long number like `1234567890123` may be auto-converted to scientific notation (`1.23E+12`)
 
-These formatted displays can mislead the importer if you're expecting clean numbers. Number formatting is controlled at the **individual column level**. See [Values for Excel setting](/dashboard-settings/validations#values-for-excel-setting) for the options.
+These formatted displays can mislead the importer if you're expecting clean numbers. The sheet-level [Excel output type](#excel-output-type) sets the default, and you can fine-tune it per Number column. See [Values for Excel setting](/dashboard-settings/validations#values-for-excel-setting) for the options.
 
 #### Number interpretation options
 
@@ -250,6 +251,10 @@ The **X (close)** button at the top-right corner of the importer remains unaffec
     alt="Hide Cancel Button setting"
   />
 </Frame>
+
+## Import from cloud storage
+
+Besides uploading a file from their computer, users can pick a file from a cloud storage provider when you turn this on for the sheet. See [Cloud Import](/sheet-settings/cloud-import).
 
 ## AI pre-import transform
 

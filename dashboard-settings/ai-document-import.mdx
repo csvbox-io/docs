@@ -8,9 +8,37 @@ CSVbox lets you import tabular data from PDFs, images, and documents using AI-po
 
 ## How to enable AI Document Import
 
-Enable this feature in your sheet configuration under **Sheet Settings** → **Import Steps** → **File Upload** → **Enable AI Document Import**.
+There is no single on/off switch. Instead, you choose which document types to accept:
 
-Once enabled, users can upload documents (PDFs, images, DOCX) during the import flow.
+<Steps>
+  <Step title="Open the File Upload step settings">
+    Go to **Sheet Settings** → **Import Steps** → **File Upload**.
+  </Step>
+  <Step title="Tick the document types">
+    In the **AI Document Import** card, tick each file type users can upload:
+
+    - **.pdf**: PDF files
+    - **.doc/.docx**: Word documents
+    - **Images (.jpg, .jpeg, .png)**: image files
+  </Step>
+  <Step title="Save the settings">
+    Save your settings.
+  </Step>
+</Steps>
+
+AI Document Import is on for every type you tick, and off when no type is ticked. Users can then upload those documents during the import flow.
+
+### Page Count Limit
+
+The maximum number of pages a document can have. If a user uploads a longer document, it's rejected before processing with the message _The document exceeds the allowed page limit of N pages._ and no pages are charged. Leave it blank for no limit.
+
+### Skip Tables
+
+Skip detected tables by size, so small fragments or oversized tables don't show up as import options. Set any of **Min Rows**, **Max Rows**, **Min Cols**, and **Max Cols**. A table is skipped if it falls outside any bound you set. Leave a field blank to ignore that condition.
+
+### Document metadata fields
+
+You can also capture values such as an invoice number or a document date from each document. See [Document metadata fields](/dashboard-settings/ai-document-import/document-metadata-fields).
 
 ## Data privacy and security
 
@@ -25,7 +53,7 @@ Your documents are processed using secure external AI services for table extract
 A **page** is the unit used for billing document processing.
 
 * **PDF**: each page = 1 page.
-* **Images (JPG, PNG, WEBP, etc.)**: each image = 1 page.
+* **Images (JPG, JPEG, PNG)**: each image = 1 page.
 * **DOCX**: processed as pages based on document layout.
 
 <Note>
@@ -56,16 +84,20 @@ If you exceed your monthly included pages:
 
 ## What are credits?
 
-Credits are a prepaid balance used for document processing.
+Credits are a prepaid balance of extra document pages.
 
 * You can top up anytime from the **Plans** page.
 * Credits are used only after your included pages are exhausted.
-* Credits are stored as a monetary balance (USD).
+* Credits are stored as a number of pages, bought at **\$0.03 per page**.
 
-For example:
+You can buy:
 
-* $10 ≈ 333 pages
-* $25 ≈ 833 pages
+| Pack | Price |
+| --- | --- |
+| 200 pages | \$6 |
+| 300 pages | \$9 |
+| 500 pages | \$15 |
+| Custom amount (minimum \$5) | The amount ÷ \$0.03, rounded down. For example, \$10 buys 333 pages. |
 
 ## How usage is calculated
 
@@ -126,7 +158,7 @@ For example, if 12 pages of a 20-page document are processed before a failure, y
 
 ## What happens when I run out of pages?
 
-* You receive an **email alert when you reach 90% of your usage**.
+* You receive an **email alert when you reach 90%** of your usage, and another **when you reach 100%**.
 * Once your included pages and credits are exhausted:
   * Document processing is blocked.
   * You're prompted to add credits.
@@ -140,7 +172,7 @@ You can add credits anytime from the **Plans** page:
     Go to the **Plans** page.
   </Step>
   <Step title="Choose a credit amount">
-    Select the amount of credit to add.
+    Select a 200, 300, or 500 page pack, or enter a custom amount of at least \$5.
   </Step>
   <Step title="Complete payment">
     Complete the payment. Credits are applied instantly after successful payment.

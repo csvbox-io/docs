@@ -9,10 +9,10 @@ The **Code Snippet** tab gives you everything you need to add the importer to yo
 
 Embed the CSVbox importer in your app with a short code snippet. Open the **Code Snippet** tab of the sheet, find the integration code, and place it in your application where you want the import button to appear.
 
-The snippet is available for JavaScript, React, Angular, and Vue.js.
+The snippet is available for HTML (plain JavaScript), React, Vue, and Angular. For Vue and Angular, a version dropdown next to the tabs switches between the package for your framework version.
 
 <Tabs>
-  <Tab title="JavaScript">
+  <Tab title="HTML">
     Sample code with basic usage:
 
     ```javascript
@@ -88,45 +88,29 @@ The snippet is available for JavaScript, React, Angular, and Vue.js.
     </Note>
   </Tab>
   <Tab title="Angular">
-    Install using npm:
+    There are two packages. Pick the one for your Angular version:
 
-    ```javascript
-    npm install @csvbox/angular
+    | Angular version | Package | Setup |
+    | --- | --- | --- |
+    | 14 – 20 | `@csvbox/angular2` | Standalone `CSVBoxButtonComponent` |
+    | 8 – 13 | `@csvbox/angular` | `CSVBoxAngularModule` (NgModule) |
+
+    Both packages provide the same `csvbox-button` component with the same inputs.
+
+    **Angular 14 – 20**
+
+    ```bash
+    npm install @csvbox/angular2
     ```
 
-    <Note>
-      For Angular versions below 12, use `@csvbox/angular_8`. For Angular 12 and above, use `@csvbox/angular`.
-    </Note>
-
-    **Import**
-
-    Add `CSVBoxAngularModule` to your module imports.
-
-    ```javascript
-    import { CSVBoxAngularModule } from "@csvbox/angular";
+    ```typescript importer.component.ts
+    import { Component } from '@angular/core';
+    import { CSVBoxButtonComponent } from '@csvbox/angular2';
     
-    @NgModule({
-      ...
-      imports: [
-        ...
-        CSVBoxAngularModule
-      ]
-    })
-    ```
-
-    Once this is set up, you can import and access the `CSVBoxMethods` module in your app component file.
-
-    It brings the `csvbox-button` component into your project. Example:
-
-    ```text
-    <csvbox-button [licenseKey]="licenseKey" [imported]="imported.bind(this)" [user]="user">Import</csvbox-button>
-    ```
-
-    Basic usage:
-
-    ```javascript
     @Component({
-      selector: 'app-root',
+      selector: 'app-importer',
+      standalone: true,
+      imports: [CSVBoxButtonComponent],
       template: `
         <csvbox-button
           [licenseKey]="licenseKey"
@@ -134,28 +118,49 @@ The snippet is available for JavaScript, React, Angular, and Vue.js.
           [imported]="imported.bind(this)">
           Import
         </csvbox-button>
-      `
+      `,
     })
-    
-    export class AppComponent {
-    
-      title = 'example';
+    export class ImporterComponent {
       licenseKey = 'YOUR_LICENSE_KEY_HERE';
       user = { user_id: 'default123' };
     
       imported(result: boolean, data: any) {
-        if(result) {
-          console.log("Sheet uploaded successfully");
-          console.log(data.row_success + " rows uploaded");
-        }else{
-          console.log("There was some problem uploading the sheet");
+        if (result) {
+          console.log('Sheet uploaded successfully');
+          console.log(data.row_success + ' rows uploaded');
+        } else {
+          console.log('There was some problem uploading the sheet');
         }
       }
     }
     ```
 
+    **Angular 8 – 13**
+
+    ```bash
+    npm install @csvbox/angular
+    ```
+
+    Add `CSVBoxAngularModule` to your module imports:
+
+    ```typescript importer.module.ts
+    import { NgModule } from '@angular/core';
+    import { BrowserModule } from '@angular/platform-browser';
+    import { CSVBoxAngularModule } from '@csvbox/angular';
+    import { ImporterComponent } from './importer.component';
+    
+    @NgModule({
+      declarations: [ImporterComponent],
+      imports: [BrowserModule, CSVBoxAngularModule],
+      exports: [ImporterComponent],
+    })
+    export class ImporterModule {}
+    ```
+
+    Then use `csvbox-button` in your component, with the same template and class as the Angular 14 – 20 example above, minus the `standalone` and `imports` properties.
+
     <Note>
-      Each sheet has a unique license key. Find it on the **Code Snippet** tab of the sheet page and attach it to the `licenseKey` property of the `AppComponent`.
+      Each sheet has a unique license key. Find it on the **Code Snippet** tab of the sheet page and attach it to the `licenseKey` property of your component.
     </Note>
 
     **Styling the button**
@@ -193,18 +198,25 @@ The snippet is available for JavaScript, React, Angular, and Vue.js.
     }
     ```
   </Tab>
-  <Tab title="Vue.js">
+  <Tab title="Vue">
+    There are two packages. Pick the one for your Vue version:
+
+    | Vue version | Package | Import |
+    | --- | --- | --- |
+    | Vue 3 | `@csvbox/vuejs3` | `import CSVBoxButton from '@csvbox/vuejs3'` (default export) |
+    | Vue 2 (2.6+) | `@csvbox/vuejs` | `import { CSVBoxButton } from '@csvbox/vuejs'` (named export) |
+
     Install using npm:
 
-    ```javascript
+    ```bash
+    # Vue 3
+    npm install @csvbox/vuejs3
+    
+    # Vue 2
     npm install @csvbox/vuejs
     ```
 
-    This gives you access to the `CSVBoxButton` component. Import the `CSVBoxButton` component into your project.
-
-    ```javascript
-    import { CSVBoxButton } from '@csvbox/vuejs'
-    ```
+    This gives you access to the `CSVBoxButton` component. The example below uses the Vue 2 import; for Vue 3, replace it with `import CSVBoxButton from '@csvbox/vuejs3';`.
 
     Include `CSVBoxButton` in your Vue `components`, and you're ready to get started.
 
@@ -270,7 +282,7 @@ The snippet is available for JavaScript, React, Angular, and Vue.js.
   - `18.213.249.53`
   - `3.73.26.144`
 
-  Only one of these addresses is in use at any time, but the active address can change at any time. Add them all to your allowlist to avoid interruptions in service.
+  Requests can come from any of these addresses, and more than one can be in use at the same time. Add them all to your allowlist to avoid interruptions in service.
 </Warning>
 
 For full installation instructions, including referencing the user, the callback function, options, and events, see [Install the Code](/getting-started/2-install-code).
@@ -280,7 +292,7 @@ For full installation instructions, including referencing the user, the callback
 Configure **custom user attributes** in the installation code to identify the users on your platform and match them with their imports.
 
 <Tabs>
-  <Tab title="JavaScript">
+  <Tab title="HTML">
     Pass custom user attributes as input parameters to the `setUser` method. The custom user attributes are pushed to your destination along with the uploaded data.
 
     `user_id` is the only mandatory custom attribute. Apart from `user_id`, you can add up to 4 custom attributes in the `<key>: <value>` format. Example:
@@ -325,7 +337,7 @@ Configure **custom user attributes** in the installation code to identify the us
      }
     ```
   </Tab>
-  <Tab title="Vue.js">
+  <Tab title="Vue">
     Pass custom user attributes as an object to the `user` property of the `CSVBoxButton` component. The custom user attributes are pushed to your destination along with the uploaded data.
 
     `user_id` is the only mandatory custom attribute. Apart from `user_id`, you can add up to 4 custom attributes in the `<key>: <value>` format. Example:

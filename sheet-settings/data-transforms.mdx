@@ -13,7 +13,7 @@ Data Transforms let you modify the data with JavaScript before it's uploaded to 
 </Frame>
 
 <Tip>
-  Prefer not to write code? Use the [If / Else Builder](/advanced-installation/if-else-builder) to set or clear values and delete rows visually with IF / ELSE IF / ELSE conditions.
+  Prefer not to write code? Use the [If / Else Builder](/advanced-installation/if-else-builder) to set or clear values and delete rows visually with IF / ELSE IF / ELSE conditions. For common single-column cleanups such as trimming, letter case, find and replace, or splitting and merging columns, use the no-code [column data transforms](/sheet-settings/columns#data-transforms) in each column's settings.
 </Tip>
 
 ## How it works
@@ -29,16 +29,16 @@ There are two types of Data Transforms:
   Column Transforms can slow down the importer, because the entire column dataset is loaded into memory. With large datasets, prefer Row Transforms and reserve Column Transforms for column-wide work such as deduplication or aggregation.
 </Warning>
 
-## Row transforms <a href="#adding-virtual-columns" id="adding-virtual-columns" />
+## Row transforms
 
 ### Adding row data transforms
 
 <Steps>
   <Step title="Open the Data Transforms tab">
-    On the edit sheet page, go to the **Data Transforms** tab and click **Add Transforms**.
+    On the edit sheet page, go to the **Data Transforms** tab and click **Add Transform**.
   </Step>
   <Step title="Name the transform">
-    Enter the transform **Name**.
+    Enter the **Transform Name** and choose the [Execution Timing](#execution-time).
   </Step>
   <Step title="Choose the Row type">
     Set **Transform Type** to **Row**.
@@ -128,10 +128,19 @@ Contains data about the current import:
 csvbox.import["sheet_id"]
 csvbox.import["sheet_name"]
 csvbox.import["original_filename"]
+csvbox.import["file_sheet_name"] //worksheet name for Excel files, empty otherwise
 csvbox.import["import_start_time"]
 csvbox.import["destination_type"]
 csvbox.import["total_rows"]
 csvbox.import["row_number"] //current row number starting with 1
+```
+
+#### `csvbox.metadata`
+
+Contains the [document metadata fields](/dashboard-settings/ai-document-import/document-metadata-fields) captured from the uploaded file, by field name. Available when you define **Document Metadata Fields** on the [File Upload](/sheet-settings/import-steps/file-upload#document-metadata-fields) step.
+
+```javascript
+csvbox.metadata["invoice_number"]
 ```
 
 <a id="csvboxcolumns" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
@@ -190,10 +199,10 @@ if(csvbox.environment["user_id"] && csvbox.environment["user_id"] == "abc123") {
 
 <Steps>
   <Step title="Open the Data Transforms tab">
-    On the edit sheet page, go to the **Data Transforms** tab and click **Add Transforms**.
+    On the edit sheet page, go to the **Data Transforms** tab and click **Add Transform**.
   </Step>
   <Step title="Name the transform">
-    Enter the transform **Name**.
+    Enter the **Transform Name**, choose the [Execution Timing](#execution-time), and set **Transform Type** to **Column**.
   </Step>
   <Step title="Select the columns">
     Add the **Columns** you need for the transform.
@@ -263,9 +272,18 @@ Contains data about the current import:
 csvbox.import["sheet_id"]
 csvbox.import["sheet_name"]
 csvbox.import["original_filename"]
+csvbox.import["file_sheet_name"] //worksheet name for Excel files, empty otherwise
 csvbox.import["import_start_time"]
 csvbox.import["destination_type"]
 csvbox.import["total_rows"]
+```
+
+#### `csvbox.metadata`
+
+Contains the [document metadata fields](/dashboard-settings/ai-document-import/document-metadata-fields) captured from the uploaded file, by field name.
+
+```javascript
+csvbox.metadata["invoice_number"]
 ```
 
 #### `csvbox.environment`
@@ -320,14 +338,16 @@ The transform JavaScript can use an external library hosted on a CDN, and it can
 
 ## Execution time
 
-Every Data Transform runs at one of two stages in the import pipeline, so you control when it runs:
+Every Data Transform runs at one of two stages in the import pipeline. You choose it with the **Execution Timing** setting:
 
-- **Pre Data Validation** (default)
-- **Post Data Validation**
+- **Before built-in transforms & data validation** (default)
+- **After built-in transforms & data validation**
+
+"Built-in transforms" are the no-code [column data transforms](/sheet-settings/columns#data-transforms) set in each column's settings, such as prefix/suffix, letter case, and merge.
 
 ### Pre-validation data transform
 
-Runs immediately after column mapping and before Data Validation. Use it for:
+With **Before built-in transforms & data validation**, the transform runs immediately after column mapping, before the column data transforms and before data validation. Use it for:
 
 - Cleaning or normalizing user input
 - Converting formats (dates, numbers, booleans)
@@ -339,14 +359,14 @@ For example, convert a string such as `" 23.4500 "` into a clean numeric value b
 
 ### Post-validation data transform
 
-Runs only if there are no validation errors, just before data is pushed to the final destination. Use it for:
+With **After built-in transforms & data validation**, the transform runs after the column data transforms. Its output is shown on the Verify Data screen (on sheets with active virtual columns, it runs at submit instead, after the virtual columns are computed). The data is validated again before it's submitted, so values this transform makes invalid are still caught. Use it for:
 
 - Final formatting
 - Destination-specific transformations
 - Generating or enriching fields only when the row is already valid
 - Preparing computed values needed only for storage
 
-For example, generate a `slug` or `UUID`, or apply pricing markup, after all validations pass.
+For example, generate a `slug` or `UUID`, or apply pricing markup, after the data has been cleaned.
 
 ### Where to configure execution time
 
@@ -360,7 +380,7 @@ When you create or edit a Data Transform:
     Select an existing transform or create a new one.
   </Step>
   <Step title="Choose the execution time">
-    Set **Execution Time** to **Pre Data Validation** or **Post Data Validation**.
+    Set **Execution Timing** to **Before built-in transforms & data validation** or **After built-in transforms & data validation**.
   </Step>
   <Step title="Save your changes">
     Save the transform.

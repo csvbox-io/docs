@@ -7,7 +7,10 @@ Verify Data is the fourth tab under **Sheet Settings** → **Import Steps**. On 
 
 ## Skip this step
 
-Skip the Verify Data screen. You can choose to always skip it, or to skip it only if no validation errors are found.
+Skip the Verify Data screen. The options are:
+
+- **No**: always show the Verify Data screen.
+- **Skip only if no validation errors**: go straight to submission when every row is valid. If any row has an error, the screen is shown so the user can fix it.
 
 ## Help text
 
@@ -45,6 +48,10 @@ Show or hide the search box that lets users quickly find text in the uploaded sh
 
 Let users apply AI-driven changes to their data with natural language prompts, directly in the importer. See [AI Bulk Transforms](/dashboard-settings/ai-bulk-transforms).
 
+<Note>
+  This option is available on the Pro plan and above. On lower plans it's shown but can't be changed.
+</Note>
+
 ## Allow adding of new rows
 
 Allow or restrict adding new rows on the Verify Data screen.
@@ -57,9 +64,16 @@ Set the default number of rows displayed on the Verify Data screen: 10, 25, 50, 
 
 Let users submit data that has validation errors. See the [`allow_invalid`](/getting-started/2-install-code#allow_invalid) option.
 
+When **Allow Invalid Data?** is **Yes**, a second dropdown appears next to it:
+
+- **Ask for submit confirmation** (default): when the data still has errors, the user is asked to confirm before it's submitted.
+- **Don't ask for submit confirmation**: the data is submitted without the extra confirmation.
+
+To override this at runtime, use the [`allow_invalid_confirmation`](/getting-started/2-install-code#options) option.
+
 ## Date correction
 
-Convert dates and numbers written in different regional formats into the format your column expects, and ask the user once when a value such as `04/05/2024` or `1,234` could be read two ways. Users confirm unclear dates and numbers before they reach the Verify Data screen. See [Smart Date and Number Formats](/dashboard-settings/smart-date-and-number-formats).
+Convert dates and numbers written in different regional formats into the format your column expects, and ask the user once when a value such as `04/05/2024` or `1,234` could be read two ways. Users confirm unclear dates and numbers before they reach the Verify Data screen. This is set to **No** by default. See [Smart Date and Number Formats](/dashboard-settings/smart-date-and-number-formats).
 
 ## Max rows
 
@@ -76,6 +90,41 @@ Show your own message when the max rows limit is crossed.
 ## Min rows
 
 Require a minimum number of rows in a single file. Leave it blank to remove the restriction. See [`min_rows`](/getting-started/2-install-code#min_rows).
+
+### Custom validation message for min rows
+
+Show your own message when the file has fewer rows than the minimum. The message supports Markdown formatting for bold, italics, and links.
+
+## Using the Verify Data screen
+
+This section describes what your users can do on the Verify Data screen. The grid works like a spreadsheet: click a cell to edit it, and drag or Shift-click to select a range of cells.
+
+### Sort and filter
+
+Right-click a column header (or click the menu icon in the header) to open the column menu. From there users can:
+
+- **Sort Ascending** or **Sort Descending** by that column.
+- **Filter** the column, either **by Value** (pick values from a searchable list) or **by Condition** (for example Contains, Equals, Starts with, Is empty, or Greater than). Filters can be set on several columns at once, and a row is shown only when it matches all of them. Use **Edit Filter** or **Clear Filter** to change or remove a column's filter.
+- **Align Left**, **Align Center**, or **Align Right** the column's text.
+- **Clear Column** to empty every cell in the column, or **Trim Column** to remove leading and trailing spaces from every cell.
+
+### Cell and row menus
+
+Right-click a cell (or a selected range) for **Copy**, **Cut**, **Paste**, **Trim Whitespace**, **Clear Cells**, **Insert Row Above**, **Insert Row Below**, and **Delete Row**.
+
+Right-click a row number for row actions such as **Duplicate Row**, **Trim Row**, and **Clear Row**.
+
+### Find and replace
+
+The **Find and Replace** button searches the data for a value and replaces it in one cell or in all matching cells. For a single column, the **Quick Actions** menu also offers **Delete all invalid values**, **Replace empty cells with a value**, and **Find and replace values**.
+
+### Undo and redo
+
+Edits, pastes, clears, sorts, and alignment changes can be undone with **Ctrl+Z** (**Cmd+Z** on macOS) and redone with **Ctrl+Y** or **Ctrl+Shift+Z**.
+
+### Mobile and touch devices
+
+On phones and tablets, users tap a cell to edit it and drag to select a range of cells. Because there's no keyboard shortcut, **Undo** and **Redo** buttons appear at the top of the Verify Data screen on touch devices.
 
 ## Related
 

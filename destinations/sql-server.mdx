@@ -41,5 +41,5 @@ Import CSV files and Excel sheets directly into your SQL Server tables.
 </Warning>
 
 <Note>
-  Boolean columns that use [Display as checkbox](/dashboard-settings/validations#display-as-checkbox) are pushed as `true` or `false`, which SQL Server accepts for boolean columns.
+  Boolean columns that use [Display as checkbox](/dashboard-settings/validations#display-as-checkbox) arrive as the text `true` or `false` and are sent to SQL Server unchanged; CSVbox doesn't convert them to `1` or `0`. Map them to a `bit` column, which SQL Server fills by converting `true` to `1` and `false` to `0`, or to a text column. An integer column such as `int` or `tinyint` rejects them.
 </Note>

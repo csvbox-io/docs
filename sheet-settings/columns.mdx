@@ -44,7 +44,7 @@ You can view and delete User Keywords via **Column Settings**.
   />
 </Frame>
 
-You can also disable User Keywords-based column mapping completely. Go to the **Sheets** page → **Options** tab and select Enable or Disable for **User Keywords for Column Mapping**.
+You can also disable User Keywords-based column mapping completely. Open the sheet, go to **Import Steps** → **Map Columns**, and select Enable or Disable for **User Keywords for Column Mapping**.
 
 <Frame>
   <img
@@ -67,6 +67,10 @@ Specify the data type of the incoming data and configure the relevant validation
 
 If the incoming data doesn't match the column type (and its validation rules), the user sees an error message that identifies the problem and how to fix it. This ensures the data is clean and ready to use before it's pushed to your app.
 
+<Tip>
+  For the **Regex** column type, you don't have to write the pattern yourself. Under **Generate with AI**, describe the rule in plain language (for example, "exactly 10 digits, no spaces or dashes") and click **Generate** to fill in the **Regex** field. See [AI function generator](/dashboard-settings/ai-function-generator).
+</Tip>
+
 ## Required
 
 `optional`
@@ -82,3 +86,31 @@ The **Required** checkbox indicates whether a column is mandatory. When it's tic
 `optional`
 
 Enable this option to make the column read-only. The column data stays visible, but end users can't edit it on the [Verify Data](/sheet-settings/import-steps/verify-data) step. For a Boolean column shown as a checkbox, the checkbox is disabled.
+
+## Data transforms
+
+`optional`
+
+The **Data Transforms** panel in the column settings cleans or reformats the imported value of this one column without writing any code. Click **Add Transform**, pick a **Transformation**, fill in its settings, and click **Add transform**. Use **Edit** or **Delete** next to a transform to change or remove it. Each transformation can be added once per column.
+
+| Transformation | What it does |
+| --- | --- |
+| Blank if value equals | Empties the cell when the value exactly matches one of the listed values (for example `N/A` or `-`). |
+| Split column | Splits the value on a delimiter (space, comma, semicolon, pipe, hyphen, or a custom delimiter) and keeps one part: 1st, 2nd, 3rd, 4th, or last. If the value has fewer parts, either leave the cell blank or keep the full value. |
+| Strip non-digit characters | Removes everything except digits. `+1 (555) 010-9999` becomes `15550109999`. |
+| Remove special characters | Keeps only letters, numbers, and spaces. |
+| Extract with regex | Replaces the value with a capture group (1–9) of a regular expression. If the pattern doesn't match, the value is left unchanged. |
+| Find & replace | Replaces every occurrence of the **Find** text with the **Replace with** text (case-insensitive). Leave **Find** empty to fill blank cells with the replacement value. |
+| Round decimals | Rounds numeric values to 0–10 decimal places. Non-numeric values are left unchanged. |
+| Normalize boolean | Converts the listed true and false values (comma-separated; defaults `yes,y,1,true,t,on` and `no,n,0,false,f,off`) to `true` / `false`, `1` / `0`, or `Yes` / `No`. |
+| Letter case | Converts the value to Uppercase, Lowercase, or Title Case. |
+| Prefix / suffix | Adds fixed text before and/or after the value, for example `ORD-`. |
+| Merge columns into this one | Appends the values of the selected source columns, in order, to this column's own value, joined by a separator (none, space, comma, hyphen, pipe, or a custom separator). Blank parts are skipped. |
+
+### Order of transforms
+
+Transforms run in the order shown in the table above, regardless of the order you added them in; the panel lists them in that order. A blank cell is first filled with the column's [Default value](#default-value), then **Blank if value equals** and the blank-filling rule of **Find & replace** run, and the remaining transforms apply only to non-blank values. **Merge columns into this one** runs last, after every column's own transforms, so merged source values are already transformed.
+
+### How column transforms relate to data transform functions
+
+Column transforms are applied after column mapping, when rows are loaded on the [Verify Data](/sheet-settings/import-steps/verify-data) step, so users see the transformed values. They run after [data transform functions](/sheet-settings/data-transforms) whose **Execution Timing** is **Before built-in transforms & data validation**, and before functions set to **After built-in transforms & data validation**. Before the data is submitted, CSVbox validates it again, so a transform that makes a value invalid (for example, a regex extraction that leaves a required cell empty) is still caught.

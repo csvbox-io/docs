@@ -24,13 +24,13 @@ File splitting activates only when **all** of the following conditions are met:
 
 ## Admin configuration
 
-Enable the feature per sheet from **Sheet Settings** → **Import Steps**.
+Enable the feature per sheet from **Sheet Settings** → **Import Steps** → **File Upload**. **Rows per Import** and **User Confirmation Required after Each Import?** appear once **Split Large Files?** is set to **Yes**.
 
 ### Split Large Files
 
 | Setting           | Options  | Default |
 | ----------------- | -------- | ------- |
-| Split Large Files | Yes / No | No      |
+| Split Large Files? | Yes / No | No |
 
 Enable this setting to automatically split large CSV uploads into smaller parts.
 
@@ -66,11 +66,13 @@ If a CSV contains **4,500 rows** and the limit is set to **1,000 rows**, CSVbox 
   For most use cases, **1,000–5,000 rows per part** works well.
 </Tip>
 
-### User Confirmation between parts
+<a id="user-confirmation-between-parts" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
+
+### User Confirmation Required after Each Import?
 
 | Setting           | Options                                    | Default |
 | ----------------- | ------------------------------------------ | ------- |
-| User Confirmation | No / Yes / No, only if there are no errors | No      |
+| User Confirmation Required after Each Import? | No / Yes / No, only if there are no errors | No |
 
 Controls whether users must manually continue between parts.
 
@@ -136,35 +138,54 @@ For the smoothest experience, use **No**.
 
 ## Viewing multipart imports
 
-Multipart uploads appear as a single grouped import on the **All Imports** page.
-
-CSVbox automatically tracks:
-
-* Overall import status
-* Number of processed parts
-* Row counts
-* Failed or partial parts
-
-### Multipart import statuses
-
-| Status          | Meaning                          |
-| --------------- | -------------------------------- |
-| Success         | All parts processed successfully |
-| Processing      | Upload is still running          |
-| Partial Failure | Some parts failed                |
-| Failed          | Entire upload failed             |
+Multipart uploads appear as a single grouped import on the [Imports](/dashboard-settings/imports) page. The **Rows** column of the grouped import shows the rows imported out of the total across all parts, in red if any rows failed.
 
 ### Viewing part details
 
-Opening the import details shows information for each individual part.
+Click the **\+** icon next to the Import ID of a grouped import to see each individual part. Each part is listed with these columns:
 
 | Column    | Description                     |
 | --------- | ------------------------------- |
-| Part      | Part sequence number            |
-| Status    | Success / Failed / Processing   |
-| Rows      | Rows processed in that part     |
-| Import ID | Individual import reference     |
-| Errors    | Validation or processing errors |
+| # | Part sequence number |
+| Import ID | The part's own import ID |
+| Time | When the part was imported, in your account's time zone |
+| Status | The part's import status |
+| Destination | Where the part's data was sent |
+| Rows | Rows imported out of the rows in that part |
+| Raw File | Download link for the part's file |
+| User ID | The user who ran the import |
+| Environment | The environment the importer was opened with |
+| Details | Opens the part's import details |
+
+### Data sent to your destination
+
+Each row sent to an API/webhook destination from a multipart upload includes `is_multipart_import: true` and a `multipart_import` object:
+
+| Field | Description |
+| --- | --- |
+| `multipart_import_id` | The ID of the grouped import, shared by all parts |
+| `total_parts` | The number of parts the file was split into |
+| `part_index` | The position of this part, starting at 1 |
+| `row_number` | The row's position in the whole file |
+| `start_row`, `end_row` | The first and last row of the whole file contained in this part |
+
+```json
+{
+  "import_id": 79418897,
+  "row_number": 1,
+  "is_multipart_import": true,
+  "multipart_import": {
+    "multipart_import_id": 79418896,
+    "total_parts": 5,
+    "part_index": 2,
+    "row_number": 1001,
+    "start_row": 1001,
+    "end_row": 2000
+  }
+}
+```
+
+See [Receive Data](/getting-started/3-receive-data#row-payload-fields) for the rest of the row payload.
 
 ## Import limits and billing
 
@@ -180,15 +201,14 @@ Individual parts are not counted separately.
 Each part is processed independently for improved stability. This means:
 
 * A failure in one part doesn't invalidate already completed parts.
-* Failed parts can be retried individually.
 * Successfully processed parts remain intact.
 
 ### If a part fails
 
 If a part encounters validation errors or processing failures:
 
-* The multipart upload is marked as **Partial Failure**.
-* Error details are available for the failed part.
+* The grouped import's row count shows that not every row was imported.
+* Error details are available in the failed part's import details.
 * Successfully processed parts remain unaffected.
 
 ### If the browser is closed mid-upload
@@ -211,15 +231,6 @@ Currently, multipart processing supports **CSV files only**. Excel (`.xlsx`) fil
 
 If needed, convert Excel files to CSV before uploading.
 
-### Maximum parts per upload
-
-To ensure reliable processing, a single upload can generate up to **100 parts**. If splitting the file at the configured row limit would produce more than 100 parts, the upload stops with an error message.
-
-In this case, either:
-
-* Increase the **Rows per Import** value, or
-* Split the source CSV manually before uploading.
-
 ## Best practices
 
 For optimal performance:
@@ -238,10 +249,6 @@ Yes. Once the first part is mapped, CSVbox automatically reuses the same mapping
 ### Are parts sent separately to destinations?
 
 Yes. Each part is processed independently and sent separately to the configured destination.
-
-### Can users retry failed parts?
-
-Yes. Failed parts can be retried individually without re-uploading the full file.
 
 ### Can I disable this feature for specific users?
 

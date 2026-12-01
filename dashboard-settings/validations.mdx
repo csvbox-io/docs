@@ -21,6 +21,9 @@ The column must contain a valid UUID.
 
 The **Number** column data type accepts integer and float strings only. Use the `Min Value` and `Max Value` parameters to specify the acceptable range of numbers.
 
+- **Number Type**: **Any** (the default) accepts whole and decimal numbers. **Integer** accepts whole numbers only.
+- **Allow Commas**: Accepts thousands separators in the value, such as `1,200`. Off by default.
+
 #### Values for Excel setting
 
 When importing data from Excel files, you may run into unexpected issues because of the way Excel internally stores and formats values, especially **Numbers**. Excel often applies formatting to numeric values that changes how they appear:
@@ -58,7 +61,9 @@ The column must be formatted as an email address.
 
 ### Date
 
-The column must be formatted as a date. Select a `Date Format` from the dropdown list to specify the acceptable format. The default format is `MM/DD/YYYY`. If your format isn't in the list, provide a custom format using the formatting tokens below.
+The column must be formatted as a date. Select a `Date Format` from the dropdown list to specify the acceptable format: `MM/DD/YYYY`, `DD/MM/YYYY`, `YYYY-MM-DD`, `YYYY/MM/DD`, **Custom**, or **Multiple**. The default format is `MM/DD/YYYY`. If your format isn't in the list, select **Custom** and provide a format using the formatting tokens below.
+
+To accept more than one format in the same column, select **Multiple** and add each format under **Select Valid Date Formats**. A value is valid if it matches any of the listed formats.
 
 | Unit | Token | Output |
 | --- | --- | --- |
@@ -130,7 +135,7 @@ For example, the token string `dddd, MMMM Do YYYY, h:mm:ss a` requires the date 
 
 ### Time
 
-The column must be formatted as a time. Select a `Time Format` from the dropdown list to specify the acceptable format. The default format is `HH:mm:ss`. If your format isn't in the list, provide a custom format using the formatting tokens below.
+The column must be formatted as a time. Select a `Time Format` from the dropdown list to specify the acceptable format: `HH:mm:ss`, `HH:mm:ss A`, `X` (Unix timestamp), **Custom**, or **Multiple**. The default format is `HH:mm:ss`. If your format isn't in the list, select **Custom** and provide a format using the formatting tokens below. Select **Multiple** to accept several formats in the same column.
 
 | Unit | Token | Output |
 | --- | --- | --- |
@@ -231,6 +236,14 @@ The column data must be in a currency amount format. You can specify currency fo
 
 The column must contain a valid currency code.
 
+### Country code A2
+
+The column must contain a valid two-letter ISO 3166-1 alpha-2 country code, such as `US` or `DE`.
+
+### Country code A3
+
+The column must contain a valid three-letter ISO 3166-1 alpha-3 country code, such as `USA` or `DEU`.
+
 ### List
 
 With the **List** data type, you specify a list of acceptable values. The importer compares the CSV column data with the list and throws a validation error if there's a mismatch.
@@ -269,6 +282,15 @@ When you enable this option, the importer accepts List **Values** interchangeabl
 </Frame>
 
 Refer to the list of items in the image above. If the column contains the value `NYC`, the importer fails validation, because it only accepts the display label `New York City`. To make the importer accept `NYC` as well, activate the **Accept List Values** option.
+
+#### Case sensitive and trim whitespace
+
+The **List**, **Multi-select List**, and **Dynamic List** types have two matching options, both on by default:
+
+- **Case Sensitive**: The value must match the list item's capitalization exactly. Turn it off to accept `small` for the item `Small`.
+- **Trim Whitespace**: Leading and trailing spaces are ignored when the value is compared with the list.
+
+The **Dynamic Multi-select List** type has the **Trim Whitespace** option only.
 
 ### Dependent list
 
@@ -337,9 +359,14 @@ The API must return the list of values in the JSON format shown below.
 
 For each list item, the `value` field is mandatory, while `display_label` is optional.
 
-You can attach the [custom user attributes](/getting-started/2-install-code#referencing-the-user) as query parameters to the Dynamic List API request. The `csvbox_` prefix is added to the custom user attribute query parameters. This helps you identify the users or environment and return a relevant list of values.
+Configure the API request in the column settings:
 
-To authenticate the requests, pass the authorization headers via the [`dynamic_list_request_headers`](/getting-started/2-install-code#dynamic_list_request_headers) initialization option.
+- **List Source API URL**: The endpoint the list of valid values is fetched from. Choose the HTTP method: **GET**, **POST**, or **PATCH**.
+- **Test**: Calls the endpoint and shows the values it returns, so you can check the response before saving.
+- **Add Custom Headers**: Headers sent with the API request, for example an authorization header.
+- **Add Custom User Attributes**: When set to **Yes** (the default), the [custom user attributes](/getting-started/2-install-code#referencing-the-user) are attached as query parameters to the request. The `csvbox_` prefix is added to each parameter name. This helps you identify the users or environment and return a relevant list of values. Select **No** to send the request without them.
+
+You can also pass the authorization headers at run time via the [`dynamic_list_request_headers`](/getting-started/2-install-code#dynamic_list_request_headers) initialization option.
 
 ### Dependent dynamic list
 
@@ -401,7 +428,9 @@ To create conditional lists using the example above:
 
 ### Multi-select list
 
-The **Multi-select List** data type is similar to the [List](/dashboard-settings/validations#list) data type: you specify a list of acceptable values. While the **List** data type accepts only one value per cell, the **Multi-select List** accepts multiple comma-separated values.
+The **Multi-select List** data type is similar to the [List](/dashboard-settings/validations#list) data type: you specify a list of acceptable values. While the **List** data type accepts only one value per cell, the **Multi-select List** accepts multiple values separated by a delimiter.
+
+Choose the **Delimiter** that separates the values in a cell: comma (the default), semicolon, pipe, space, colon, or equals sign.
 
 <Frame caption="Multi-Select List">
   <img
@@ -423,9 +452,15 @@ Selecting the **Accept Other Values** option allows users to input values that a
   />
 </Frame>
 
+<Note>
+  When you create a Multi-select List column with the [Sheet API](/advanced-installation/sheet-api), list options can be text or numbers. Numbers are stored as text. If none of the values you send is a usable option, the request fails with a `422` error that names the column.
+</Note>
+
 ### Dynamic multi-select list
 
-This is similar to the **Multi-select List** type above: the importer accepts multiple comma-separated values. However, instead of providing a static list, you supply the list of acceptable values in real time via an API.
+This is similar to the **Multi-select List** type above: the importer accepts multiple values separated by the **Delimiter** you choose (comma, semicolon, pipe, space, colon, or equals sign). However, instead of providing a static list, you supply the list of acceptable values in real time via an API.
+
+Set the **List Source API URL** and HTTP method (**GET**, **POST**, or **PATCH**), use **Test** to check the response, and use **Add Custom Headers** to send headers with the request.
 
 The API must return the list of values in the JSON format shown below.
 

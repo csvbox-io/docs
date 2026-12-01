@@ -36,11 +36,12 @@ The Supabase destination pushes uploaded spreadsheet data from CSVbox straight i
 
 ## Data flow
 
-Once setup is complete, every submitted file automatically inserts the processed data into your Supabase table, row by row, without any manual intervention.
+Once setup is complete, every submitted file automatically inserts the processed data into your Supabase table, without any manual intervention. CSVbox sends the rows through Supabase's REST API in batches of up to 500 rows per request.
+
+Supabase writes each batch as a whole: if any row in a batch is rejected, for example because of a type mismatch or a duplicate key, none of the rows in that batch are written. The import is then marked as partially successful, and the error from Supabase is shown on the import.
 
 ## Notes
 
 * Your Supabase table schema must match the uploaded columns. Column names are case-sensitive.
-* Insert operations use Supabase's REST API under the hood.
-* Bulk uploads are optimized for large CSV files.
+* Rows are always inserted as new records. Existing records aren't updated.
 * You can combine Supabase with CSVbox features like **validation rules**, **virtual columns**, and **AI transforms** for advanced workflows.

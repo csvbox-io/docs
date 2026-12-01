@@ -5,7 +5,23 @@ description: "A record of all notable changes made to the application."
 
 This page lists notable CSVbox releases, newest first. Each entry links to the documentation for the feature it adds or changes.
 
-<Update label="November 2026" description="GitHub destination, bulk File Delete Policy, import completion email alerts, Finnish, Italian, Norwegian, and Swedish languages">
+<Update label="November 2026" description="SAML single sign-on, import from cloud storage, sheet drafts, GitHub destination, bulk File Delete Policy, import completion email alerts, and new languages">
+  ### SAML single sign-on
+
+  **Added**: [Single sign-on (SAML)](/account/single-sign-on). Your team can sign in to the CSVbox dashboard with their work account from Okta, Microsoft Entra ID, OneLogin, Google Workspace, or any other SAML 2.0 identity provider. The team's Super Admin sets it up from the **Teams** page. Available on the Growth plan and above.
+
+  ### Import from cloud storage
+
+  **Added**: [Import from cloud storage](/sheet-settings/cloud-import). Let users pick a file from their own **Google Drive / Google Sheets**, **Microsoft OneDrive**, or **Dropbox** account instead of uploading it from their computer. Turn each source on in the sheet's **Security** tab under **Import from Cloud Storage**.
+
+  ### Sheet drafts
+
+  **Added**: [Sheet drafts](/sheet-settings/sheet-drafts). Make changes to a sheet in a draft, try them in a preview import, and publish the draft to update the live importer. The live importer is not affected until you publish. Imports made from a draft's preview are marked **Draft** on the Imports page and carry `is_preview: true` in the data sent to your destination.
+
+  ### Hide the AI Table Transform option
+
+  **Added**: **Show AI Table Transform option?** under **Import Steps** → **Select Header**. Set it to **No** to hide the [AI Table Transform](/dashboard-settings/ai-table-transform#turn-it-off-for-a-sheet) button for a sheet.
+
   ### GitHub destination
 
   **Added**: [GitHub](/destinations/github) as a data destination. Commit every import to a GitHub repository as a single CSV file. Connect with a personal access token, choose the repository owner, name and branch, an optional folder path and file name, and whether to overwrite an existing file. Use **Test Connection** to confirm access before saving. Imports should stay under about 75 MB, because GitHub rejects files over 100 MB.
@@ -35,7 +51,15 @@ This page lists notable CSVbox releases, newest first. Each entry links to the d
   - Swedish (`sv`)
 </Update>
 
-<Update label="October 2026" description="Google Cloud Storage destination, Security update, Checkbox display for Boolean columns, Sheet Tags, smart date and number formats, If / Else Builder">
+<Update label="October 2026" description="Signed webhooks, Import link toggle, Google Cloud Storage destination, Security update, Checkbox display for Boolean columns, Sheet Tags, smart date and number formats, If / Else Builder">
+  ### Signed webhooks
+
+  **Added**: **Sign Outgoing Requests (HMAC-SHA256)** for the [API/Webhook destination](/destinations/api-webhook#verify-request-signatures). When it is on, every request to the destination carries an `x-csvbox-signature` and an `x-csvbox-timestamp` header, so your endpoint can check that the request came from CSVbox and that its body wasn't changed in transit.
+
+  ### Import link on/off
+
+  **Added**: An **Import link** switch on the sheet's **Security** tab. Turn it off to stop uploads through the sheet's direct [import link](/advanced-installation/import-links#activating-import-links). The embedded importer keeps working either way.
+
   ### Google Cloud Storage destination
 
   **Added**: [Google Cloud Storage](/destinations/google-cloud-storage) as a data destination. Send every import to a bucket in your own Google Cloud Storage as a single CSV or JSON file. Connect with a service account JSON key, choose a bucket, optional folder path and file name, and use **Test Connection** to confirm access before saving.
@@ -68,7 +92,15 @@ This page lists notable CSVbox releases, newest first. Each entry links to the d
   **Added**: [If / Else Builder](/advanced-installation/if-else-builder). Build Validation Functions and Data Transforms visually with IF / ELSE IF / ELSE rules, without writing JavaScript.
 </Update>
 
-<Update label="September 2026" description="MCP server, importer GET APIs, and 11 new column types">
+<Update label="September 2026" description="Auto-map via AI, worksheet name in the import complete webhook, MCP server, importer GET APIs, and 11 new column types">
+  ### Auto-map via AI
+
+  **Added**: **Yes, auto-map via AI** for **Skip this step?** on the [Map Columns](/sheet-settings/import-steps/map-columns) step. AI maps the file columns to the template columns and the Map Columns screen is skipped. Each import that uses it consumes AI prompt credits.
+
+  ### Worksheet name in the import complete webhook
+
+  **Added**: The `file_sheet_name` field in the [import complete webhook](/getting-started/3-receive-data#import-complete-webhook). It holds the name of the worksheet that was imported from an Excel file.
+
   ### MCP server
 
   **Added**: CSVbox now ships an MCP server. Configure importers by prompting Claude, Cursor, or any MCP client instead of hand-writing schema JSON.
@@ -82,7 +114,11 @@ This page lists notable CSVbox releases, newest first. Each entry links to the d
   **Added**: 11 new column types give you more options for validating and normalizing imported data, including **Percentage, IANA Timezone, UPC, EAN, UUID, Domain, Currency Code, Country Code A2, Country Code A3, IMEI, and JSON**.
 </Update>
 
-<Update label="August 2026" description="2M-row files, review table enhancements, AI sheet generation, and more">
+<Update label="August 2026" description="Column data transforms, 2M-row files, review table enhancements, AI sheet generation, and more">
+  ### Column data transforms
+
+  **Added**: A [Data Transforms](/sheet-settings/columns#data-transforms) panel in the column settings. Clean or reformat a column's imported values without writing code: blank out values, split a column, strip non-digit or special characters, extract with regex, find and replace, round decimals, normalize booleans, change letter case, add a prefix or suffix, or merge other columns into this one with a separator of your choice.
+
   ### Files with up to 2M rows
 
   **Added**: CSVbox can now handle files with **up to 2M rows**, making it easier to import and process high-volume datasets without splitting them into smaller batches.
@@ -104,7 +140,19 @@ This page lists notable CSVbox releases, newest first. Each entry links to the d
   **Added**: Create, update, and manage Validation Functions, Virtual Columns, and Data Transforms via the Sheet API.
 </Update>
 
-<Update label="July 2026" description="PDF metadata extraction, Bulk AI Transform, and import UI improvements">
+<Update label="July 2026" description="Hasura destination, AI prompt credits, touch support in the review table, PDF metadata extraction, Bulk AI Transform, and import UI improvements">
+  ### Hasura destination
+
+  **Added**: [Hasura](/destinations/hasura) as a data destination. Insert imported rows into a table exposed by your Hasura GraphQL API.
+
+  ### AI prompt credits
+
+  **Added**: [AI prompt credits](/account/billing#ai-credits). AI features that run on a prompt, such as AI Table Transform and AI column mapping, now use prompt credits. Your plan includes monthly credits, and you can buy more from the **Plans** page.
+
+  ### Touch support in the review table
+
+  **Improved**: Selecting and dragging across cells on the [Verify Data](/sheet-settings/import-steps/verify-data) step now works on touch screens, such as phones and tablets.
+
   ### PDF metadata extraction
 
   **Added**: Automatically extract metadata fields from uploaded PDF documents.
@@ -126,7 +174,23 @@ This page lists notable CSVbox releases, newest first. Each entry links to the d
   **Updated**: Refreshed the upload modal UI with truncated long column names and tooltips for better readability.
 </Update>
 
-<Update label="June 2026" description="Neon, OpenAPI, and Xero destinations, Sheets API, and new automation integrations">
+<Update label="June 2026" description="Stripe, Xano, Neon, OpenAPI, and Xero destinations, AI Pre-Import Transform, AI Table Transform, Sheets API, and new automation integrations">
+  ### Stripe destination
+
+  **Added**: [Stripe](/destinations/stripe) as a data destination. Send imported rows to a Stripe API endpoint, authenticated with your Stripe secret key.
+
+  ### Xano destination
+
+  **Added**: [Xano](/destinations/xano) as a data destination. Send imported rows to one of your Xano API endpoints, with columns mapped to the endpoint's input fields.
+
+  ### AI Pre-Import Transform
+
+  **Added**: [AI Pre-Import Transform](/dashboard-settings/ai-pre-import-transform). Set one plain-English instruction in the sheet settings, and the AI restructures every uploaded file before column mapping.
+
+  ### AI Table Transform
+
+  **Added**: [AI Table Transform](/dashboard-settings/ai-table-transform). On the Select Header step, users describe a change in plain English, and the AI reshapes their table (columns, headers, column order, and cell values) before column mapping.
+
   ### Neon destination
 
   **Added**: [Neon](https://neon.tech) as a data destination. Push imported data directly to Neon serverless Postgres databases, with built-in credentials management and connection handling.
