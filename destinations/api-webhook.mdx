@@ -74,7 +74,7 @@ Every row object contains these fields:
 | Field | Description |
 | --- | --- |
 | `import_id` | ID of the import. All chunks of one import share it. |
-| `is_preview` | `true` when the import was made while previewing unsaved sheet changes, `false` for regular imports. |
+| `is_preview` | `true` when the import was made through the **Preview** of a draft sheet, `false` for imports through the live sheet. |
 | `sheet_id`, `sheet_name` | The sheet the data was imported into. |
 | `row_number` | Position of the row in the uploaded file. Use it to order rows when chunks arrive in parallel. |
 | `total_rows` | Number of rows in the import. |
