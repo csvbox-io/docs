@@ -84,7 +84,7 @@ Private Mode is a combination of sheet settings. Apply all of them to each sheet
     </Frame>
   </Step>
   <Step title="Turn off cloud storage sources">
-    On the **Security** tab, under **Import from Cloud Storage**, turn off every source. When a user picks a file from their cloud account, CSVbox servers download the file for them.
+    On the **Security** tab, under **Import from Cloud Storage**, turn off every source. When a user picks a file from their cloud account, CSVbox servers download the file for them. See [Import from cloud storage](/sheet-settings/cloud-import).
   </Step>
   <Step title="Don't use the REST File API">
     The [REST File API](/advanced-installation/rest-file-api) sends the file to CSVbox servers, which process it there. Collect files for Private Mode sheets only through the embedded importer or an [import link](/advanced-installation/import-links).
@@ -99,13 +99,13 @@ The AI features send file content through CSVbox servers to an external AI servi
 | --- | --- | --- | --- |
 | [AI Document Import](/dashboard-settings/ai-document-import) | **Import Steps** → **File Upload** | Every document type unchecked (.pdf, .docx, images) | The whole uploaded document |
 | [AI Pre-Import Transform](/dashboard-settings/ai-pre-import-transform) | **Import Steps** → **File Upload** | **No** | Rows of the uploaded file |
-| [Show Table transform option](/sheet-settings/import-steps/select-header#show-table-transform-option) | **Import Steps** → **Select Header** | **No** (the default is **Yes**) | Headers and sample rows, when a user clicks **Transform with AI** |
+| [Show AI Table Transform option?](/sheet-settings/import-steps/select-header#show-ai-table-transform-option) | **Import Steps** → **Select Header** | **No** (the default is **Yes**) | The header row and the first 10 other rows, when a user clicks **Transform with AI** |
 | **Skip this step?** | **Import Steps** → **Map Columns** | **No**, or **Yes, only if there is exact column match** | Column headers from the file, with **Yes, auto-map via AI** |
 | [Bulk Actions Dropdown](/sheet-settings/import-steps/map-columns#bulk-actions-dropdown) | **Import Steps** → **Map Columns** | **No** | Column headers from the file, when a user clicks **Auto map all columns** |
-| [Enable AI Transformations?](/dashboard-settings/ai-bulk-transforms) | **Import Steps** → **Verify Data** | **No** | Values of the column being transformed |
+| [Enable AI Transformations?](/dashboard-settings/ai-bulk-transforms) | **Import Steps** → **Verify Data** | **No**, if column names must stay private | The user's instruction and the column names and types. No cell values are sent: the AI returns code that runs on the data in the browser. |
 
 <Note>
-  CSV and Excel files are read in the browser, so only the settings above send file content to AI. The [AI Function Generator](/dashboard-settings/ai-function-generator) used while you build a sheet sends only your prompt, not user data.
+  CSV and Excel files are read in the browser, so only the settings above send file content to AI. Of these, **Enable AI Transformations?** sends no cell values, so you can leave it on if sending column names is acceptable. The [AI Function Generator](/dashboard-settings/ai-function-generator) used while you build a sheet sends only your prompt, not user data.
 </Note>
 
 ### Checklist
@@ -115,7 +115,7 @@ The AI features send file content through CSVbox servers to an external AI servi
 
   - **Security** tab: **File Delete Policy** is **Do not store the file**, and every **Import from Cloud Storage** source is off.
   - **Destination** tab: **Send Data To** is **--**, and **Send a copy of data to client?** is **Yes**.
-  - **Import Steps** tab: AI Document Import, AI Pre-Import Transform, **Show Table transform option**, AI auto-mapping, the **Bulk Actions Dropdown** and **Enable AI Transformations?** are all off.
+  - **Import Steps** tab: AI Document Import, AI Pre-Import Transform, **Show AI Table Transform option?**, AI auto-mapping and the **Bulk Actions Dropdown** are all off. **Enable AI Transformations?** is off too if column names must stay private.
   - Files come in only through the embedded importer or an import link, never the REST File API.
 </Check>
 

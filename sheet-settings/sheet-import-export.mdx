@@ -21,11 +21,17 @@ Export a sheet from one CSVbox account and import it into another, or duplicate 
     Go to **Sheets** in your dashboard and locate the sheet you want to export.
   </Step>
   <Step title="Click Export">
-    Click the **Export** button in the **Actions** column. A dialog opens showing:
+    Open the actions menu on the sheet's row and click **Export**. The **Export Sheet Credentials** dialog opens showing:
 
     - **Sheet License Key**
     - **Export Key**
-    - Options to **Copy**, **Show**, or **Regenerate** the export key.
+    - Options to **Show** and **Copy** each key, and to **Regenerate Key**.
+
+    If the sheet has no export key yet, the Export Key field is empty: click **Generate Key** to create one.
+
+    <Warning>
+      Regenerating the export key makes the old key stop working immediately. Anyone you shared it with needs the new key, and the old key can't be recovered.
+    </Warning>
   </Step>
   <Step title="Copy both keys">
     Copy both the **Sheet License Key** and the **Export Key**.
@@ -50,5 +56,16 @@ Export a sheet from one CSVbox account and import it into another, or duplicate 
 </Steps>
 
 <Note>
-  The imported sheet gets a **new License Key**. The original sheet, and its existing imports and data, are not affected.
+  The imported sheet gets a **new License Key** and a fresh Test API URL. Its title gets a timestamp suffix in the format `-YYYYmmddHHMMSS` (for example, `Products-20261201143005`), so you can tell it apart from the original. The original sheet, and its existing imports and data, are not affected.
 </Note>
+
+## Copy a sheet within your account
+
+To duplicate a sheet in the same account, open the actions menu on the sheet's row in **Sheets** and click **Copy**. In the **Copy Sheet** dialog, choose an action under **Select action**:
+
+- **Create a new sheet**: creates a new sheet with the same configuration, including destinations. The new sheet gets its own license key and `-copy` is added to its title.
+- **Copy to existing sheet**: select a **target sheet** and copy this sheet's configuration onto it. Everything is copied **except the destination settings and the license key**, which the target sheet keeps. Click **Copy**, then **Confirm**.
+
+<Warning>
+  **Copy to existing sheet** overwrites the target sheet's settings, and it can't be undone.
+</Warning>

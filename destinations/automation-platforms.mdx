@@ -4,67 +4,63 @@ description: "Send CSVbox imports to Zapier, n8n, Make, Workato, or any workflow
 sidebarTitle: "Other Platforms"
 ---
 
-CSVbox connects your spreadsheet imports with any automation platform. Using the **`New Row Import`** trigger, you can send every imported row into your workflows, whether that means adding a contact to Salesforce, storing data in Postgres, or sending a Slack notification.
+CSVbox connects your spreadsheet imports with any automation platform that can receive a webhook. CSVbox sends the imported rows to the platform's webhook URL, and your workflow takes it from there, whether that means adding a contact to Salesforce, storing data in Postgres, or sending a Slack notification.
 
-This guide shows you how to integrate CSVbox with popular tools like **Zapier, Make, n8n, Pipedream, IFTTT, Node-RED, Workato, Tray.io, Airflow, Prefect, Camunda**, and more.
-
-Once connected, each new row uploaded by your users can automatically flow into your databases, CRMs, analytics pipelines, or enterprise systems, without writing custom code for every tool.
+This guide shows you how to integrate CSVbox with popular tools like **Make, IFTTT, Node-RED, Workato, Tray.io, Airflow, Prefect**, and more. **Zapier**, **n8n**, and **Pipedream** also have native CSVbox destinations, described on their own pages.
 
 ## Core pattern
 
-1. **Webhook event (trigger)**: CSVbox sends a webhook on each row import. Example payload:
-   ```json
-   [
-     {
-       "import_id": 79418895,
-       "sheet_id": 55,
-       "sheet_name": "Products",
-       "row_number": 1,
-       "total_rows": 1009,
-       "env_name": "default", 
-       "original_filename": "products01_24.csv",
-       "row_data": {
-             "Name": "TP-Link TL-WN822N Wireless N300 High Gain USB Adapter",
-             "SKU": "AS-100221",
-             "Price": "33.00",
-             "Quantity": "3",
-             "Image URL": "https://cdn.shopify.com/s/files/1/1491/9536/products/31jJOj1DS5L_070b4893-b7af-482f-8a15-d40f5e06760d.jpg?v=1521803806"
-       },
-       "custom_fields": {
-         "user_id": "1002"
-       }
-     }  
-   ]
-   ```
-2. **Automation platform**: receives this webhook and executes downstream actions such as a database insert, CRM update, or Slack notification.
+<Steps>
+  <Step title="Create a webhook trigger in your platform">
+    Most platforms give you a unique webhook URL when you add a webhook or HTTP trigger.
+  </Step>
+  <Step title="Paste the URL into CSVbox">
+    In CSVbox, open the sheet's **Sheet Settings** → **Destination**, select **API / Webhook**, and paste the URL into **API / Webhook URL To Post Data**. Save the sheet.
+  </Step>
+  <Step title="Import a file">
+    CSVbox sends the imported rows to the URL as `POST` requests (or `PATCH`, if you choose it). Your platform runs the workflow for each request.
+  </Step>
+</Steps>
+
+### Payload
+
+Each request carries a **chunk of rows**: a JSON array with one object per row. The number of rows per request is the **Rows To Post Per Chunk** setting; set it to `1` to receive one row per request. There is no wrapper object, `data` key, or event name: the top-level body is the array itself.
+
+```json
+[
+  {
+    "import_id": 79418895,
+    "is_preview": false,
+    "sheet_id": 55,
+    "sheet_name": "Products",
+    "row_number": 1,
+    "total_rows": 1009,
+    "env_name": "default",
+    "original_filename": "products01_24.csv",
+    "file_sheet_name": "",
+    "custom_fields": {
+      "user_id": "1002"
+    },
+    "row_data": {
+      "Name": "TP-Link TL-WN822N Wireless N300 High Gain USB Adapter",
+      "SKU": "AS-100221",
+      "Price": "33.00",
+      "Quantity": "3"
+    },
+    "import_description": ""
+  }
+]
+```
+
+The row values are in `row_data`, keyed by column name. Use `import_id` and `row_number` to identify a row. See [API / Webhook](/destinations/api-webhook#payload-fields) for every field, and for how chunks are sent in parallel.
 
 ## Integration guides
 
 ### Zapier
 
-<Steps>
-  <Step title="Create a new Zap">
-  </Step>
-  <Step title="Add a Catch Hook trigger">
-    Select **Webhooks by Zapier** → **Catch Hook**.
-  </Step>
-  <Step title="Copy the webhook URL">
-  </Step>
-  <Step title="Paste the URL in CSVbox">
-    In the CSVbox Dashboard → **Settings** → **Webhooks**, paste the Zapier URL.
-  </Step>
-  <Step title="Perform a test import in CSVbox">
-  </Step>
-  <Step title="Confirm the data mapping in Zapier">
-  </Step>
-  <Step title="Add actions">
-    For example, **Google Sheets** → **Add Row**, or **Salesforce** → **Create Contact**.
-  </Step>
-  <Step title="Turn on the Zap">
-  </Step>
-</Steps>
+Use the native [Zapier destination](/destinations/zapier) and the **New Import Row** trigger of the csvbox.io Zapier app. No webhook setup is needed.
 
-Each new row import flows into your Zapier automations.
+To use a generic webhook instead, add a **Webhooks by Zapier** → **Catch Hook** trigger, copy its URL, and paste it into the API / Webhook destination as described in the [core pattern](#core-pattern). Zapier runs the Zap once for each row object in the array.
 
 ### Make (Integromat)
 
@@ -72,92 +68,66 @@ Each new row import flows into your Zapier automations.
   <Step title="Create a new Scenario">
   </Step>
   <Step title="Add a webhook module">
-    Add a **Webhook module** → **Custom Webhook**.
-  </Step>
-  <Step title="Copy the webhook URL">
+    Add a **Webhooks** → **Custom webhook** module and copy its URL.
   </Step>
   <Step title="Paste the URL in CSVbox">
-    Paste it into the CSVbox Dashboard → **Webhooks**.
+    Paste it into the API / Webhook destination, as described in the [core pattern](#core-pattern).
   </Step>
-  <Step title="Run the scenario in listening mode">
+  <Step title="Run the scenario once and import a test file">
+    Click **Run once**, then import a small file in CSVbox. Make learns the payload structure from the request.
   </Step>
-  <Step title="Test an import in CSVbox">
-    The payload appears in Make.
-  </Step>
-  <Step title="Add modules">
-    For example, Sheets, MySQL, or Slack.
+  <Step title="Process each row">
+    Add an **Iterator** over the array of rows, then add modules such as Google Sheets, MySQL, or Slack that read from `row_data`.
   </Step>
   <Step title="Save and activate">
+
   </Step>
 </Steps>
 
 ### Pipedream
 
-<Steps>
-  <Step title="Create a new Workflow">
-  </Step>
-  <Step title="Set the trigger to HTTP/Webhook">
-    Use **HTTP/Webhook** as the trigger.
-  </Step>
-  <Step title="Copy the webhook URL to the CSVbox Dashboard">
-  </Step>
-  <Step title="Test an import in CSVbox">
-  </Step>
-  <Step title="Add a code step">
-    ```js
-    export default defineComponent({
-      props: { event: { type: "object" } },
-      async run({ steps, $ }) {
-        console.log("Row Imported:", this.event.data);
-      }
-    });
-    ```
-  </Step>
-  <Step title="Add downstream integrations">
-    For example, a database, CRM, or Slack.
-  </Step>
-</Steps>
+Use the native [Pipedream destination](/destinations/pipedream) and the CSVbox **New Import** trigger.
+
+To use a generic **HTTP / Webhook** trigger instead, paste its URL into the API / Webhook destination, then read the rows from the request body in a code step:
+
+```js
+export default defineComponent({
+  async run({ steps, $ }) {
+    const rows = steps.trigger.event.body;
+    for (const row of rows) {
+      console.log("Row imported:", row.import_id, row.row_number, row.row_data);
+    }
+  },
+});
+```
 
 ### n8n
 
-<Steps>
-  <Step title="Create a workflow">
-  </Step>
-  <Step title="Add a Webhook node">
-    Add a **Webhook node**.
-  </Step>
-  <Step title="Copy the webhook URL to the CSVbox Dashboard">
-  </Step>
-  <Step title="Test an import">
-    n8n captures the payload.
-  </Step>
-  <Step title="Add downstream nodes">
-    For example, Postgres, Slack, or HTTP.
-  </Step>
-  <Step title="Fetch rows with the CSVbox node (optional)">
-    Use the CSVbox node to fetch rows by `import_id`.
-  </Step>
-</Steps>
+Use the native [n8n destination](/destinations/n8n) and the CSVbox node's **Import New Row** trigger.
+
+To use a generic **Webhook** node instead, set its HTTP method to `POST`, paste its production URL into the API / Webhook destination, and add a **Split Out** node on the `body` field to get one item per row. See [n8n: Webhook node](/destinations/n8n#alternative-webhook-node).
 
 ### Node-RED
 
 <Steps>
   <Step title="Add an HTTP In node">
-    Add an **HTTP In node** with the URL `/csvbox`.
-  </Step>
-  <Step title="Add a JSON node">
-    Add a **JSON node** to parse the payload.
+    Add an **HTTP In** node for `POST` requests on the URL `/csvbox`. It parses the JSON body into `msg.payload`.
   </Step>
   <Step title="Add a Function node">
+    Split the array into one message per row:
+
     ```js
-    msg.payload = msg.payload.data;
-    return msg;
+    return [msg.payload.map((row) => ({ payload: row }))];
     ```
   </Step>
   <Step title="Connect target nodes">
-    For example, a database, Email, or Slack.
+    For example, a database, Email, or Slack node.
   </Step>
-  <Step title="Deploy and paste the URL into the CSVbox Dashboard">
+  <Step title="Add an HTTP Response node">
+    Connect an **HTTP Response** node to the **HTTP In** node so CSVbox gets a `200` response.
+  </Step>
+  <Step title="Deploy and paste the URL into CSVbox">
+    Use the full public URL of the flow, for example `https://your-node-red-host/csvbox`.
   </Step>
 </Steps>
 
@@ -168,18 +138,20 @@ Each new row import flows into your Zapier automations.
     In IFTTT, create an **Applet**.
   </Step>
   <Step title="Set the If This trigger">
-    For **If This**, choose **Webhooks** → **Receive a web request** (`row_imported`).
+    For **If This**, choose **Webhooks** → **Receive a web request with a JSON payload**, and give the event a name such as `csvbox_import`.
   </Step>
-  <Step title="Copy the webhook key/URL">
+  <Step title="Copy the webhook URL">
+    The URL has the form `https://maker.ifttt.com/trigger/csvbox_import/json/with/key/YOUR_KEY`.
   </Step>
-  <Step title="Paste the URL in the CSVbox Dashboard">
+  <Step title="Paste the URL into CSVbox">
+    Paste it into the API / Webhook destination.
   </Step>
   <Step title="Set the Then That action">
-    For **Then That**, pick an action, such as sending an email, a notification, or triggering an IoT device.
+    For **Then That**, pick an action, such as sending an email or a notification.
   </Step>
 </Steps>
 
-Use IFTTT for lightweight, consumer-friendly automations.
+Use IFTTT for lightweight, consumer-friendly automations. IFTTT runs once per request, so set **Rows To Post Per Chunk** to `1` if you need one run per row.
 
 ### Activepieces
 
@@ -190,13 +162,14 @@ Use IFTTT for lightweight, consumer-friendly automations.
   <Step title="Add a Webhook Trigger">
     Add a **Webhook Trigger**.
   </Step>
-  <Step title="Copy the URL into the CSVbox Dashboard">
+  <Step title="Copy the URL into CSVbox">
+    Paste it into the API / Webhook destination.
   </Step>
   <Step title="Test an import">
-    Activepieces captures the row data.
+    Activepieces captures the array of rows.
   </Step>
   <Step title="Add actions">
-    For example, Google Sheets, Airtable, or APIs.
+    Add a **Loop** over the rows, then actions such as Google Sheets, Airtable, or HTTP requests.
   </Step>
   <Step title="Save and activate">
   </Step>
@@ -210,9 +183,10 @@ Use IFTTT for lightweight, consumer-friendly automations.
   <Step title="Set the trigger to Webhook">
     Choose **Trigger** → **Webhook**.
   </Step>
-  <Step title="Copy the webhook URL and paste it into the CSVbox Dashboard">
+  <Step title="Copy the webhook URL into CSVbox">
+    Paste it into the API / Webhook destination.
   </Step>
-  <Step title="Import a test row">
+  <Step title="Import a test file">
     Automatisch captures the payload.
   </Step>
   <Step title="Add downstream integrations">
@@ -225,9 +199,8 @@ Use IFTTT for lightweight, consumer-friendly automations.
   <Step title="Add a Webhook Agent">
     Add a **Webhook Agent**.
   </Step>
-  <Step title="Copy the Huginn webhook URL">
-  </Step>
-  <Step title="Paste the URL into the CSVbox Dashboard">
+  <Step title="Copy the Huginn webhook URL into CSVbox">
+    Paste it into the API / Webhook destination.
   </Step>
   <Step title="Test an import">
     Huginn captures the JSON.
@@ -240,23 +213,26 @@ Use IFTTT for lightweight, consumer-friendly automations.
 ### StackStorm
 
 <Steps>
-  <Step title="Create a Webhook sensor">
-    Create a **Webhook sensor** in StackStorm.
-  </Step>
-  <Step title="Add a rule">
-    Rule example:
+  <Step title="Create a webhook rule">
+    StackStorm's built-in webhook receives requests at `https://your-st2-host/api/v1/webhooks/csvbox`. Create a rule for it:
 
     ```yaml
     ---
-    name: csvbox.new_row
-    trigger: core.st2.webhook
-    criteria:
-      trigger.body.event: "row_imported"
+    name: csvbox_import
+    pack: default
+    enabled: true
+    trigger:
+      type: core.st2.webhook
+      parameters:
+        url: csvbox
     action:
       ref: core.local
       parameters:
-        cmd: "echo {{trigger.body.data.email}} >> /var/log/csvbox.log"
+        cmd: "echo '{{ trigger.body | tojson }}' >> /var/log/csvbox.log"
     ```
+  </Step>
+  <Step title="Add the URL and API key in CSVbox">
+    Paste the webhook URL into the API / Webhook destination. Under **Add Custom Headers**, add the header `St2-Api-Key` with a StackStorm API key.
   </Step>
   <Step title="Test an import">
   </Step>
@@ -265,75 +241,99 @@ Use IFTTT for lightweight, consumer-friendly automations.
 ### Apache Airflow
 
 <Steps>
-  <Step title="Set up an endpoint">
-    Set up a Flask/Django endpoint to receive the CSVbox webhook.
-  </Step>
-  <Step title="Paste the URL in CSVbox">
-    In the CSVbox Dashboard → **Webhooks**, paste the URL.
-  </Step>
-  <Step title="Trigger an Airflow DAG with the row data">
-  </Step>
   <Step title="Create the DAG">
-    Example DAG:
+    The DAG reads the rows from the run configuration:
 
     ```python
+    from datetime import datetime
+    
     from airflow import DAG
     from airflow.operators.python import PythonOperator
     
-    def process_row(**context):
-        data = context['dag_run'].conf
-        print("Row imported:", data)
     
-    dag = DAG("csvbox_import", start_date="2025-01-01")
+    def process_rows(**context):
+        rows = context["dag_run"].conf.get("rows", [])
+        for row in rows:
+            print("Row imported:", row["import_id"], row["row_number"], row["row_data"])
     
-    process = PythonOperator(
-        task_id="process_row",
-        python_callable=process_row,
-        dag=dag
-    )
+    
+    with DAG("csvbox_import", start_date=datetime(2025, 1, 1), schedule=None, catchup=False):
+        PythonOperator(task_id="process_rows", python_callable=process_rows)
     ```
+  </Step>
+  <Step title="Set up an endpoint">
+    Set up a small Flask or Django endpoint that receives the CSVbox request and starts a DAG run with the rows, through the Airflow REST API:
+
+    ```python
+    import requests
+    from flask import Flask, request
+    
+    app = Flask(__name__)
+    
+    
+    @app.post("/csvbox")
+    def csvbox():
+        rows = request.get_json()
+        requests.post(
+            "https://your-airflow-host/api/v1/dags/csvbox_import/dagRuns",
+            json={"conf": {"rows": rows}},
+            auth=("airflow-user", "airflow-password"),
+            timeout=30,
+        )
+        return "", 200
+    ```
+  </Step>
+  <Step title="Paste the URL in CSVbox">
+    Paste the endpoint URL into the API / Webhook destination.
   </Step>
 </Steps>
 
 ### Prefect
 
 <Steps>
-  <Step title="Set up Prefect Cloud/Server">
+  <Step title="Set up Prefect Cloud or Server">
   </Step>
   <Step title="Create a flow">
-    Create a flow with the `@flow` decorator.
-  </Step>
-  <Step title="Trigger a Prefect API call from the CSVbox webhook">
-    Example:
+    Create a flow that takes the list of rows:
 
     ```python
     from prefect import flow
     
+    
     @flow
-    def process_row(data: dict):
-        print("Row Imported:", data)
+    def process_rows(rows: list[dict]):
+        for row in rows:
+            print("Row imported:", row["row_number"], row["row_data"])
     ```
   </Step>
   <Step title="Deploy and connect the webhook">
+    Deploy the flow, and start a run from the CSVbox request with the request body as the `rows` parameter, for example through a Prefect Cloud webhook or your own endpoint that calls the Prefect API.
   </Step>
 </Steps>
 
 ### Kestra
 
 <Steps>
-  <Step title="Create a Kestra flow with a Webhook Trigger">
+  <Step title="Create a Kestra flow with a Webhook trigger">
     Example:
 
     ```yaml
     id: csvbox_import
     namespace: csvbox
+    
     tasks:
       - id: log
-        type: io.kestra.core.tasks.debugs.Log
+        type: io.kestra.plugin.core.log.Log
         message: "{{ trigger.body }}"
+    
+    triggers:
+      - id: webhook
+        type: io.kestra.plugin.core.trigger.Webhook
+        key: your-secret-key
     ```
   </Step>
-  <Step title="Paste the Kestra webhook URL into the CSVbox Dashboard">
+  <Step title="Paste the Kestra webhook URL into CSVbox">
+    The URL has the form `https://your-kestra-host/api/v1/executions/webhook/csvbox/csvbox_import/your-secret-key`.
   </Step>
 </Steps>
 
@@ -344,36 +344,52 @@ Use IFTTT for lightweight, consumer-friendly automations.
     Example:
 
     ```python
+    from temporalio import workflow
+    
+    
     @workflow.defn
     class ImportWorkflow:
         @workflow.run
-        async def run(self, row: dict):
-            print("Processing:", row)
+        async def run(self, rows: list[dict]) -> None:
+            for row in rows:
+                workflow.logger.info("Processing row %s", row["row_number"])
     ```
   </Step>
-  <Step title="Start the workflow from the CSVbox webhook">
-    CSVbox webhook → EventBridge/queue → starts the Temporal workflow.
+  <Step title="Start the workflow from the CSVbox request">
+    Temporal has no webhook trigger of its own. Receive the CSVbox request in your own endpoint (or through a queue), and start `ImportWorkflow` with the request body as `rows`.
   </Step>
 </Steps>
 
 ### Inngest
 
 <Steps>
-  <Step title="Define an event handler">
-    In Inngest, define an event handler:
+  <Step title="Create an Inngest webhook">
+    In Inngest, create a webhook and set its transform to wrap the array of rows in an event:
 
     ```js
-    inngest.createFunction(
-      { id: "csvbox-row-imported" },
-      { event: "csvbox/row.imported" },
-      async ({ event }) => {
-        console.log("Row:", event.data)
-      }
-    )
+    function transform(evt, headers = {}, queryParams = {}) {
+      return {
+        name: "csvbox/rows.imported",
+        data: { rows: evt },
+      };
+    }
     ```
   </Step>
-  <Step title="Send CSVbox events to Inngest">
-    Configure the CSVbox webhook to send event payloads to Inngest.
+  <Step title="Define an event handler">
+    ```js
+    inngest.createFunction(
+      { id: "csvbox-rows-imported" },
+      { event: "csvbox/rows.imported" },
+      async ({ event }) => {
+        for (const row of event.data.rows) {
+          console.log("Row:", row.row_number, row.row_data);
+        }
+      }
+    );
+    ```
+  </Step>
+  <Step title="Paste the Inngest webhook URL into CSVbox">
+    Paste it into the API / Webhook destination.
   </Step>
 </Steps>
 
@@ -386,13 +402,14 @@ Use IFTTT for lightweight, consumer-friendly automations.
   <Step title="Set the trigger to HTTP endpoint">
     Choose **Trigger** → **HTTP endpoint**.
   </Step>
-  <Step title="Paste the URL into the CSVbox Dashboard">
+  <Step title="Paste the URL into CSVbox">
+    Paste it into the API / Webhook destination.
   </Step>
   <Step title="Test an import">
     Windmill captures the payload.
   </Step>
   <Step title="Add a code step">
-    Add a code step in Python/JS to process rows.
+    Add a code step in Python or JavaScript that loops over the rows.
   </Step>
 </Steps>
 
@@ -404,12 +421,13 @@ Use IFTTT for lightweight, consumer-friendly automations.
   <Step title="Add a Webhook Trigger">
     Add a **Webhook Trigger**.
   </Step>
-  <Step title="Copy the URL into the CSVbox Dashboard">
+  <Step title="Copy the URL into CSVbox">
+    Paste it into the API / Webhook destination.
   </Step>
-  <Step title="Import a test row">
+  <Step title="Import a test file">
   </Step>
   <Step title="Add actions">
-    For example, Salesforce, NetSuite, or databases.
+    Add a **Loop Collection** over the rows, then actions such as Salesforce, NetSuite, or databases.
   </Step>
 </Steps>
 
@@ -421,49 +439,38 @@ Use IFTTT for lightweight, consumer-friendly automations.
   <Step title="Add a Webhook Trigger">
     Add a **Webhook Trigger**.
   </Step>
-  <Step title="Copy the URL and paste it into the CSVbox Dashboard">
+  <Step title="Copy the URL into CSVbox">
+    Paste it into the API / Webhook destination.
   </Step>
   <Step title="Test an import">
     Workato captures the row data.
   </Step>
   <Step title="Add enterprise actions">
-    For example, ERP, CRM, or HR tools.
+    Loop over the rows, then add actions such as ERP, CRM, or HR tools.
   </Step>
 </Steps>
 
-## Developer SDK (optional)
-
-Offer an SDK so dev teams can wire CSVbox directly:
-
-```js
-import { Csvbox } from "csvbox-sdk";
-
-const client = new Csvbox({ apiKey: "xxx" });
-
-client.on("row_imported", (row) => {
-  console.log("Row Imported:", row);
-  // push to CRM, DB, etc.
-});
-```
+<a id="developer-sdk-optional" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
 
 ## Best practices
 
-* **Verify webhook signatures** (HMAC secret).
-* **Retry failed actions** (add a DLQ or retries).
-* Store `import_id` + `row_id` for tracking.
-* Log every payload for debugging.
-* Secure API keys properly.
+* **Verify request signatures.** Turn on signing for the API / Webhook destination and check the `x-csvbox-signature` header on every request. See [Verify request signatures](/destinations/api-webhook#verify-request-signatures).
+* **Respond quickly.** Return a `2xx` response as soon as you've received the request, and do slow work afterwards. CSVbox waits up to 5 minutes for a response.
+* **Expect chunks in parallel.** With the default parallel mode, chunks can arrive out of order. Order rows by `row_number` if order matters.
+* **Store `import_id` and `row_number`** with each record, so you can trace it back to the import and skip rows you've already processed.
+* **Log every payload** for debugging.
+* **Keep credentials secret.** Pass any API key your platform needs with **Add Custom Headers** instead of putting it in the URL.
 
 ## Example end-to-end flow
 
-**Use case**: "When a customer uploads a new row with email + plan → push to CRM → notify sales on Slack."
+**Use case**: "When a customer uploads rows with email + plan → push to CRM → notify sales on Slack."
 
 <Steps>
-  <Step title="CSVbox sends a webhook">
-    CSVbox → Webhook (`row_imported`).
+  <Step title="CSVbox sends the rows">
+    CSVbox posts each chunk of imported rows to the n8n workflow.
   </Step>
   <Step title="n8n inserts the contact into HubSpot">
-    The n8n workflow inserts the row into HubSpot CRM.
+    The n8n workflow splits the chunk into rows and creates a HubSpot contact from each row's `row_data`.
   </Step>
   <Step title="Slack notifies the sales team">
     The Slack node posts: `New Pro plan signup: john@example.com`.
@@ -472,7 +479,7 @@ client.on("row_imported", (row) => {
 
 ## Supported platform categories
 
-With this playbook, CSVbox integrates with **every automation platform**:
+With this playbook, CSVbox works with any automation platform that can receive a webhook:
 
 * **Mainstream SaaS automation**: Zapier, Make, Pipedream, IFTTT
 * **Open-source low-code**: n8n, Node-RED, Activepieces, Automatisch, Huginn
