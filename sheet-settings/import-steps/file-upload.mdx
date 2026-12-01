@@ -1,6 +1,6 @@
 ---
 title: "File Upload"
-description: "Settings for the first import step: language, file types, size limits, upload box, worksheet selection, import descriptions, and how Excel dates, times, and numbers are read."
+description: "Settings for the first import step: language, file types, size limits, upload box, worksheet selection, import descriptions, cloud import, and how Excel dates and numbers are read."
 ---
 
 File Upload is the first tab under **Sheet Settings** → **Import Steps**, and the first screen of the importer. These settings control how users add their data and how Excel files are interpreted. The settings below appear in the same order as in the dashboard.
@@ -161,11 +161,14 @@ If Excel stores the date as a number (`45025`) and the importer misinterprets th
 
 #### Date handling options
 
-- **Default**: Uses Excel's built-in logic to interpret the cell as a date. Best for files with consistent formatting and locale.
-- **MM/DD/YYYY**: Forces interpretation using the **Month-Day-Year** format. Example: `"03/04/2024"` → March 4, 2024
-- **DD/MM/YYYY**: Forces interpretation using the **Day-Month-Year** format. Example: `"03/04/2024"` → April 3, 2024
-- **YYYY-MM-DD** and **YYYY/MM/DD**: Force interpretation using the **Year-Month-Day** format.
-- **Custom**: Define a custom format like `YYYY-MM-DD`, `DD-MMM-YYYY`, or any other pattern based on how your Excel file stores the date. Example: `"12-Mar-2024"` → use custom format `DD-MMM-YYYY`
+The date format applies to cells that Excel stores as dates (numeric serial values with a date format). The importer converts each such cell into text in the format you choose, so every date reaches your destination in the same pattern. Dates typed as plain text are read as they appear.
+
+- **Default**: Uses Excel's built-in logic and reads the date as Excel displays it. Best for files with consistent formatting and locale.
+- **MM/DD/YYYY**: Converts dates to **Month-Day-Year**. Example: March 4, 2024 → `03/04/2024`
+- **DD/MM/YYYY**: Converts dates to **Day-Month-Year**. Example: March 4, 2024 → `04/03/2024`
+- **YYYY-MM-DD**: Converts dates to **Year-Month-Day** with dashes. Example: March 4, 2024 → `2024-03-04`
+- **YYYY/MM/DD**: Converts dates to **Year-Month-Day** with slashes. Example: March 4, 2024 → `2024/03/04`
+- **Custom**: Define your own pattern in the **Custom Date Format** field, such as `DD-MMM-YYYY`. Example: March 4, 2024 → `04-Mar-2024`
 
 <Tip>
   If your dates are inconsistently formatted or include a mix of text and numeric formats, consider cleaning them in Excel first, or use the **Custom** option for better accuracy.

@@ -62,7 +62,7 @@ A file with the same name as an existing blob replaces it. Use a name that chang
 
 - One CSV file per import, encoded in UTF-8 with a byte order mark so Excel opens it correctly.
 - The first row holds the column names, and the remaining rows hold the data.
-- [Unmapped columns](/sheet-settings/import-steps/map-columns#accept-unmapped-columns) are included when you accept them.
+- [Unmapped columns](/sheet-settings/import-steps/map-columns#accept-unmapped-columns) are included only for files sent through the [REST File API](/advanced-installation/rest-file-api). Imports made in the importer widget contain the mapped columns only.
 
 When the file is written, the import is marked **Success** with all rows counted as delivered. If the upload fails, the whole import is marked **Failed**. The error is shown in the import's error log on the [Imports](/dashboard-settings/imports) page. Failed uploads aren't retried, so import the file again after fixing the problem.
 
