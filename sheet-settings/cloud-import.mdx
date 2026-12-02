@@ -11,61 +11,68 @@ keywords:
   - "cloud storage"
 ---
 
-Import from cloud storage lets the people using your importer pick a file straight from their own Google Drive, Microsoft OneDrive or Dropbox account, instead of downloading it and uploading it from their computer. You turn each source on per importer. There is nothing to set up with the providers: CSVbox handles the connection.
+Import from cloud storage lets the people using your importer pick a file straight from their own Google Drive, Microsoft OneDrive or Dropbox account, instead of downloading it and uploading it from their computer. All three sources are on for every importer, and you can turn any of them off per importer. There is nothing to set up with the providers: CSVbox handles the connection.
 
-## Turn on cloud sources
+<a id="turn-on-cloud-sources" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
+
+## Choose the cloud sources
 
 <Steps>
-  <Step title="Open the Security tab">
-    Open the importer and go to the **Security** tab. Find the **Import from Cloud Storage** card.
+  <Step title="Open the File Upload step settings">
+    Open the importer and go to **Import Steps** → **File Upload**. Find the **Import from Cloud Storage** card, just below **Help Text**.
   </Step>
   <Step title="Choose the sources">
-    Under **Sources**, turn on the providers you want to offer:
+    Under **Sources**, every provider is on by default:
 
     - **Google Drive / Google Sheets**
     - **Microsoft OneDrive**
     - **Dropbox**
 
-    All sources are off by default.
+    Turn off any source you don't want to offer.
   </Step>
   <Step title="Save">
     Click **Save Changes**. The switches take effect only after you save.
   </Step>
 </Steps>
 
-You can also set the sources with the [Sheet API](/advanced-installation/sheet-api), in `security_settings.cloud_sources`:
+You can also set the sources with the [Sheet API](/advanced-installation/sheet-api), in `steps.file_upload.cloud_sources`:
 
 ```json
 {
-  "security_settings": {
-    "cloud_sources": {
-      "google_drive": true,
-      "onedrive": false,
-      "dropbox": true
+  "steps": {
+    "file_upload": {
+      "cloud_sources": {
+        "google_drive": true,
+        "onedrive": false,
+        "dropbox": true
+      }
     }
   }
 }
 ```
 
-When you create or replace a sheet, sources you leave out are turned off. A `PATCH` changes only the sources you name.
+- When you create or replace a sheet, sources you leave out are turned **on**. Send `false` for each source you want off.
+- A `PATCH` changes only the sources you name.
+- The older location, `security_settings.cloud_sources`, is still accepted. If a request sends both, `steps.file_upload.cloud_sources` wins.
+- A `GET` returns the sources in both places.
 
 ## What your users see
 
-On the [file upload step](/sheet-settings/import-steps/file-upload), a row headed **Or import from** appears under the drop area, with a button for each source you turned on: **Google Drive / Sheets**, **OneDrive** and **Dropbox**.
+On the [file upload step](/sheet-settings/import-steps/file-upload), a strip headed **Or import from** is joined to the bottom of the drop area. It has a logo button for each source that's on: **Google Drive / Sheets**, **OneDrive** and **Dropbox**. Hovering a button shows the source's name. A green dot on a button means the user is already signed in to that source.
 
 <Steps>
   <Step title="Sign in">
     The user clicks a source. A pop-up window opens for them to sign in to that provider and allow read access. They have 3 minutes to finish signing in.
   </Step>
   <Step title="Pick a file">
-    For Google, the Google file picker opens. For OneDrive and Dropbox, the importer shows the user's folders, listing only files the importer accepts. The user can open folders, go back, and load more files.
+    For Google, the Google file picker opens. For OneDrive and Dropbox, the user's folders open in place of the drop area, listing only files the importer accepts. The user can open folders, go back, search the folder, and load more files. The **Or import from** strip stays visible below the list, so the user can switch to another source.
   </Step>
   <Step title="Import">
     CSVbox fetches the file and the import continues as if the user had uploaded it: header selection, column mapping, validation and your limits all apply as usual.
   </Step>
 </Steps>
 
-The user can also **Switch account**, **Log out** or **Cancel** from the file list.
+The user can also **Switch account**, **Log out** or **Cancel** from the file list. Closing the list with **×**, or clicking the open source again, brings back the drop area.
 
 The sign-in stays in the user's browser for up to an hour, so they can pick another file without signing in again. CSVbox never stores it. After it expires, the user signs in again.
 
@@ -89,7 +96,7 @@ If a file is too large, the user sees **This file is too large.** If you set a c
 - If the importer has [authorized domains](/sheet-settings/security#authorized-domains), cloud import only works on those domains.
 
 <Warning>
-  If you use [Private Mode](/destinations/private-mode) to keep data off CSVbox servers, turn off every cloud source. Cloud files are always downloaded through CSVbox servers.
+  If you use [Private Mode](/destinations/private-mode) to keep data off CSVbox servers, turn off every cloud source. They're on by default, and cloud files are always downloaded through CSVbox servers.
 </Warning>
 
 ## Messages your users may see
