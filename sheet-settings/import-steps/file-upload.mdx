@@ -15,6 +15,10 @@ You can also set the language at runtime with the [`language`](/getting-started/
 
 Set a **Title** and **Help Text** for the upload page, separately for each language. The help text supports Markdown formatting for bold, italics, and links.
 
+## Import from cloud storage
+
+Besides uploading a file from their computer, users can pick a file from their own **Google Drive / Google Sheets**, **Microsoft OneDrive** or **Dropbox** account. Under **Import from Cloud Storage** → **Sources**, every source is on by default. Turn off any you don't want to offer, then click **Save Changes**. See [Cloud Import](/sheet-settings/cloud-import).
+
 ## Sample CSV template
 
 Upload a sample file that users can download to see the format your importer expects. The file must be smaller than 200 KB and must be one of the types selected under [Allowed file types](#allowed-file-types) (CSV, XLS, or XLSX). To give each user a different sample file, use the [`sample_template_url`](/getting-started/2-install-code#sample_template_url) and [`sample_template_button_text`](/getting-started/2-install-code#sample_template_button_text) options instead.
@@ -251,10 +255,6 @@ The **X (close)** button at the top-right corner of the importer remains unaffec
     alt="Hide Cancel Button setting"
   />
 </Frame>
-
-## Import from cloud storage
-
-Besides uploading a file from their computer, users can pick a file from a cloud storage provider when you turn this on for the sheet. See [Cloud Import](/sheet-settings/cloud-import).
 
 ## AI pre-import transform
 
