@@ -84,7 +84,7 @@ Private Mode is a combination of sheet settings. Apply all of them to each sheet
     </Frame>
   </Step>
   <Step title="Turn off cloud storage sources">
-    On the **Security** tab, under **Import from Cloud Storage**, turn off every source. When a user picks a file from their cloud account, CSVbox servers download the file for them. See [Import from cloud storage](/sheet-settings/cloud-import).
+    Go to **Import Steps** → **File Upload**, and under **Import from Cloud Storage** turn off every source. They're on by default. When a user picks a file from their cloud account, CSVbox servers download the file for them. See [Import from cloud storage](/sheet-settings/cloud-import).
   </Step>
   <Step title="Don't use the REST File API">
     The [REST File API](/advanced-installation/rest-file-api) sends the file to CSVbox servers, which process it there. Collect files for Private Mode sheets only through the embedded importer or an [import link](/advanced-installation/import-links).
@@ -113,9 +113,9 @@ The AI features send file content through CSVbox servers to an external AI servi
 <Check>
   For each Private Mode sheet:
 
-  - **Security** tab: **File Delete Policy** is **Do not store the file**, and every **Import from Cloud Storage** source is off.
+  - **Security** tab: **File Delete Policy** is **Do not store the file**.
   - **Destination** tab: **Send Data To** is **--**, and **Send a copy of data to client?** is **Yes**.
-  - **Import Steps** tab: AI Document Import, AI Pre-Import Transform, **Show AI Table Transform option?**, AI auto-mapping and the **Bulk Actions Dropdown** are all off. **Enable AI Transformations?** is off too if column names must stay private.
+  - **Import Steps** tab: every **Import from Cloud Storage** source on the **File Upload** step is off. AI Document Import, AI Pre-Import Transform, **Show AI Table Transform option?**, AI auto-mapping and the **Bulk Actions Dropdown** are all off. **Enable AI Transformations?** is off too if column names must stay private.
   - Files come in only through the embedded importer or an import link, never the REST File API.
 </Check>
 

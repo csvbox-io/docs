@@ -5,6 +5,18 @@ description: "A record of all notable changes made to the application."
 
 This page lists notable CSVbox releases, newest first. Each entry links to the documentation for the feature it adds or changes.
 
+<Update label="December 2026" description="Cloud import on for every importer, new cloud source buttons">
+  ### Cloud import on for every importer
+
+  **Changed**: [Import from cloud storage](/sheet-settings/cloud-import) is now on for every importer, with all three sources (**Google Drive / Google Sheets**, **Microsoft OneDrive** and **Dropbox**) on by default. Existing importers have them turned on too. The switches moved from the **Security** tab to **Import Steps** → [**File Upload**](/sheet-settings/import-steps/file-upload#import-from-cloud-storage). Turn off any source you don't want to offer. If you use [Private Mode](/destinations/private-mode), turn off every source.
+
+  In the [Sheet API](/advanced-installation/sheet-api), the sources are now under `steps.file_upload.cloud_sources`, and sources you leave out are on. `security_settings.cloud_sources` is still accepted.
+
+  ### Cloud source buttons
+
+  **Changed**: The importer shows the cloud sources as logo buttons in a strip joined to the bottom of the drop area. A green dot marks a source the user is signed in to. OneDrive and Dropbox files now open in place of the drop area, with the strip still below to switch source.
+</Update>
+
 <Update label="November 2026" description="SAML single sign-on, import from cloud storage, sheet drafts, GitHub destination, bulk File Delete Policy, import completion email alerts, and new languages">
   ### SAML single sign-on
 
