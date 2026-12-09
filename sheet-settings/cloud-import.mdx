@@ -1,7 +1,7 @@
 ---
 title: "Import files from cloud storage"
 sidebarTitle: "Cloud import"
-description: "Let users pick their file from Google Drive, Google Sheets, Microsoft OneDrive or Dropbox in the CSVbox importer instead of uploading it from their computer."
+description: "Let users pick their file from Google Drive, Google Sheets, Microsoft OneDrive or Dropbox, or paste a link to a public Google Sheet, in the CSVbox importer instead of uploading it from their computer."
 keywords:
   - "google drive"
   - "google sheets"
@@ -9,9 +9,11 @@ keywords:
   - "dropbox"
   - "cloud import"
   - "cloud storage"
+  - "google sheets link"
+  - "public google sheet"
 ---
 
-Import from cloud storage lets the people using your importer pick a file straight from their own Google Drive, Microsoft OneDrive or Dropbox account, instead of downloading it and uploading it from their computer. All three sources are on for every importer, and you can turn any of them off per importer. There is nothing to set up with the providers: CSVbox handles the connection.
+Import from cloud storage lets the people using your importer pick a file straight from their own Google Drive, Microsoft OneDrive or Dropbox account, instead of downloading it and uploading it from their computer. They can also paste a link to a Google Sheet that is shared publicly, without signing in. All four sources are on for every importer, and you can turn any of them off per importer. There is nothing to set up with the providers: CSVbox handles the connection.
 
 <a id="turn-on-cloud-sources" style={{ scrollMarginTop: "var(--scroll-mt, 7rem)" }} />
 
@@ -27,6 +29,7 @@ Import from cloud storage lets the people using your importer pick a file straig
     - **Google Drive / Google Sheets**
     - **Microsoft OneDrive**
     - **Dropbox**
+    - **Google Sheets link (public)**
 
     Turn off any source you don't want to offer.
   </Step>
@@ -44,7 +47,8 @@ You can also set the sources with the [Sheet API](/advanced-installation/sheet-a
       "cloud_sources": {
         "google_drive": true,
         "onedrive": false,
-        "dropbox": true
+        "dropbox": true,
+        "google_sheets_link": true
       }
     }
   }
@@ -58,7 +62,9 @@ You can also set the sources with the [Sheet API](/advanced-installation/sheet-a
 
 ## What your users see
 
-On the [file upload step](/sheet-settings/import-steps/file-upload), a strip headed **Or import from** is joined to the bottom of the drop area. It has a logo button for each source that's on: **Google Drive / Sheets**, **OneDrive** and **Dropbox**. Hovering a button shows the source's name. A green dot on a button means the user is already signed in to that source.
+On the [file upload step](/sheet-settings/import-steps/file-upload), a strip headed **Or import from** is joined to the bottom of the drop area. It has a logo button for each source that's on: **Google Drive / Sheets**, **OneDrive**, **Dropbox** and **Google Sheets link**. Hovering a button shows the source's name. A green dot on a button means the user is already signed in to that source.
+
+The steps below are for the sources the user signs in to. **Google Sheets link** needs no sign-in: see [Import from a Google Sheets link](#import-from-a-google-sheets-link).
 
 <Steps>
   <Step title="Sign in">
@@ -76,6 +82,33 @@ The user can also **Switch account**, **Log out** or **Cancel** from the file li
 
 The sign-in stays in the user's browser for up to an hour, so they can pick another file without signing in again. CSVbox never stores it. After it expires, the user signs in again.
 
+## Import from a Google Sheets link
+
+With **Google Sheets link**, the user imports a Google Sheet by pasting its link. There is no sign-in, so it suits sheets the user doesn't own, such as a sheet a supplier or a colleague shared with them.
+
+<Steps>
+  <Step title="Open the link box">
+    The user clicks the **Google Sheets link** button in the **Or import from** strip. A box opens in place of the drop area.
+  </Step>
+  <Step title="Paste the link">
+    The user pastes the sheet's link and clicks **Import**. Any link to the sheet works: the one from the sheet's **Share** button, the address bar, or **File** → **Share** → **Publish to the web**.
+  </Step>
+  <Step title="Import">
+    CSVbox downloads the sheet and the import continues as if the user had uploaded it.
+  </Step>
+</Steps>
+
+The sheet must be shared as **Anyone with the link**, or published to the web. CSVbox can't open a sheet that is shared only with specific people, even if the user has access to it. For those, use **Google Drive / Sheets**, which signs the user in.
+
+Which part of the spreadsheet is imported depends on the link:
+
+| The link points to | What is imported |
+| --- | --- |
+| One tab (the link contains `#gid=`, as it does when copied from the address bar) | That tab only, as a CSV file |
+| The whole spreadsheet (for example, the **Share** button's link) | Every tab, as an Excel (`.xlsx`) file. If the spreadsheet has several tabs, the user picks one in the importer's usual worksheet step. |
+
+If the importer doesn't accept the file type in the table, CSVbox uses the other one: an XLSX file of the whole spreadsheet, or a CSV file of its first tab.
+
 ## Supported files
 
 The file list shows the same file types the importer accepts for uploads from a computer: the types allowed in the importer's settings, or CSV, XLS and XLSX if none are set.
@@ -91,6 +124,7 @@ If a file is too large, the user sees **This file is too large.** If you set a c
 ## Privacy
 
 - CSVbox only asks the provider for **read** access. With Google, access covers only the files the user picks.
+- **Google Sheets link** uses no sign-in. CSVbox downloads only the sheet in the link, as anyone with the link could, and only from Google (`docs.google.com`).
 - The file passes through CSVbox servers: CSVbox downloads it from the provider and hands it to the importer. The temporary copy is deleted as soon as the importer collects it, or after 10 minutes if it's never collected.
 - After that, the importer's [file delete policy](/sheet-settings/security#file-delete-policy) applies, as for any upload.
 - If the importer has [authorized domains](/sheet-settings/security#authorized-domains), cloud import only works on those domains.
@@ -114,5 +148,8 @@ If a file is too large, the user sees **This file is too large.** If you set a c
 | `The provider is busy. Please try again in a moment.` | Wait a moment and try again. |
 | `This source is not available for this importer.` | The source was turned off. Upload the file from your computer. |
 | `This website is not allowed to use this importer.` | The page isn't one of the importer's authorized domains. |
+| `This is not a Google Sheets link. Copy the link from the sheet's Share button or address bar.` | Paste a link that starts with `https://docs.google.com/spreadsheets/`. |
+| `This Google Sheet is not shared publicly. Set its sharing to "Anyone with the link" and try again.` | Ask the sheet's owner to share it as **Anyone with the link**, or use **Google Drive / Sheets** to sign in. |
+| `This Google Sheet was not found. Check the link and try again.` | Check that the link is complete and the sheet still exists. |
 
 If a cloud file can't be fetched, the user can always upload it from their computer instead.

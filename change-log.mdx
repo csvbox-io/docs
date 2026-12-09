@@ -5,7 +5,13 @@ description: "A record of all notable changes made to the application."
 
 This page lists notable CSVbox releases, newest first. Each entry links to the documentation for the feature it adds or changes.
 
-<Update label="December 2026" description="Cloud import on for every importer, new cloud source buttons">
+<Update label="December 2026" description="Import a public Google Sheet from a link, cloud import on for every importer, new cloud source buttons">
+  ### Import a Google Sheet from a link
+
+  **Added**: [Google Sheets link](/sheet-settings/cloud-import#import-from-a-google-sheets-link), a new cloud import source. Users paste a link to a Google Sheet shared as **Anyone with the link**, or published to the web, and import it without signing in to Google. A link to one tab imports that tab; a link to the whole spreadsheet imports every tab, and the user picks one in the worksheet step.
+
+  The source is on by default for every importer. Turn it off under **Import Steps** → [**File Upload**](/sheet-settings/import-steps/file-upload#import-from-cloud-storage) → **Import from Cloud Storage**, or with `google_sheets_link` in `steps.file_upload.cloud_sources` in the [Sheet API](/advanced-installation/sheet-api). If you use [Private Mode](/destinations/private-mode), turn it off too.
+
   ### Cloud import on for every importer
 
   **Changed**: [Import from cloud storage](/sheet-settings/cloud-import) is now on for every importer, with all three sources (**Google Drive / Google Sheets**, **Microsoft OneDrive** and **Dropbox**) on by default. Existing importers have them turned on too. The switches moved from the **Security** tab to **Import Steps** → [**File Upload**](/sheet-settings/import-steps/file-upload#import-from-cloud-storage). Turn off any source you don't want to offer. If you use [Private Mode](/destinations/private-mode), turn off every source.
