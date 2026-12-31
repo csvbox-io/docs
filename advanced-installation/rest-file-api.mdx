@@ -69,6 +69,8 @@ POST https://api.csvbox.io/1.1/file
 
 The `public_file_url` must respond to a `HEAD` request within 5 seconds, or the API returns `422` with `The file URL could not be accessed.` If the URL path has no file extension, the file type is resolved from the `Content-Type` the URL returns.
 
+A CSV, XLS, or XLSX file at `public_file_url` can be no larger than the sheet's [File size limit](/sheet-settings/import-steps/file-upload#file-size-limit), and never larger than 500 MB. The size is checked while the file downloads, after the API has accepted the request. If the file is too large, the import is marked as failed with a message that shows the limit, such as `File must not exceed 500 MB.`
+
 <Warning>
   The columns in the file must be in the same order as configured in the sheet template, and the column names must match exactly. To have the importer auto-map the columns, set `options.auto_map` to `true`.
 </Warning>
